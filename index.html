@@ -369,7 +369,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 let h=location.hash.slice(1);try{if(!localStorage.getItem("pindah-alamat")){const d={};let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),v=localStorage.getItem(k);if(k.startsWith("mod-nyelip-")){d["m:"+k.slice(11)]=v;n++;}else if(k.startsWith("nyelip-")&&!/^nyelip-(papan|tantang)/.test(k)){d[k.slice(7)]=v;n++;}}
 if(n){const b=new Uint8Array(await new Response(new Blob([JSON.stringify({v:1,d})]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());let s="";for(const x of b)s+=String.fromCharCode(x);h="bawa="+btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")+(h?"~"+h:"");}localStorage.setItem("pindah-alamat","1");}}catch(e){}
 location.replace(BR+(h?"#"+h:""));return;}catch(e){}
-const U="aset/game.cd2fca243d.js",N=4940562,m=document.getElementById("muat"),b=document.getElementById("mBar"),p=document.getElementById("mPersen");
+const U="aset/game.11505aa9d5.js",N=4943338,m=document.getElementById("muat"),b=document.getElementById("mBar"),p=document.getElementById("mPersen");
 const jalan=u=>{const s=document.createElement("script");s.src=u;s.onerror=gagal;document.body.appendChild(s);};
 function gagal(){m.innerHTML='Gagal memuat game.<br><button id="mUlang">Coba lagi</button>';document.getElementById("mUlang").onclick=()=>location.reload();}
 try{const r=await fetch(U);if(!r.ok)throw 0;if(!r.body||!r.body.getReader)return jalan(U);const q=r.body.getReader(),K=[];let n=0;for(;;){const{done,value}=await q.read();if(done)break;K.push(value);n+=value.length;const x=Math.min(100,Math.round(n/N*100));b.style.width=x+"%";p.textContent=x+"%";}
