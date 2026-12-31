@@ -2970,6 +2970,54 @@ addEventListener("keydown",e=>{for(const [id,f] of [["keluarL",bukaKeluar],["pin
 function remBantu(dt){const m=MOTOR[pilihan];if(m.W<=1.5||G.v<3||REK.on)return;const fx=-sin(G.yaw),fz=-cos(G.yaw);let a=0;for(const c of aktif){const dx=c.x-G.x,dz=c.z-G.z,f=dx*fx+dz*fz;if(f<0||f>46)continue;const s=abs(dx*fz-dz*fx);if(s>(c.W+m.W)/2-.12)continue;const g=f-(c.L+m.L)/2-1.4,cv=c.v*cos(wrap(c.yaw-G.yaw)),d=G.v-cv;if(d<=0)continue;a=max(a,g<.3?14:d*d/(2*g));}if(a>4.5)G.v=max(0,G.v-min(14,a*1.15)*dt);}
 {const a=langkah;langkah=function(dt){if(G.mode=="main"&&!G.jeda)remBantu(dt);a(dt);};}
 /* =====================================================================
+   12h. PAPAN SKOR ONLINE (Firestore lewat REST, masuk tanpa nama akun)
+   ===================================================================== */
+const PS={id:"nyelip-tipis",key:"AIzaSyApASKCHsyMS4HJZugTCrjB2uKePB7w1To",m:"narik",w:"bulan",no:0,sibuk:null,tk:null};
+const adaPS=()=>!!PS.id&&!!PS.key&&/github\.io$|^localhost$/.test(location.hostname);
+const akarPS=()=>`projects/${PS.id}/databases/(default)/documents`,urlPS=s=>`https://firestore.googleapis.com/v1/${akarPS()}${s}`;
+const papanB=(m,w)=>{const d=new Date();return m+"-"+(w=="bulan"?d.getUTCFullYear()+"-"+(d.getUTCMonth()+1):"semua");};
+const bacaJ=k=>{try{const o=JSON.parse(localStorage.getItem(k)||"null");return o&&typeof o=="object"?o:null;}catch(e){return null;}},tulisJ=(k,o)=>{try{o?localStorage.setItem(k,JSON.stringify(o)):localStorage.removeItem(k);}catch(e){}};
+async function kirimPS(u,o){const r=await fetch(u,o),j=await r.json().catch(()=>null);if(!r.ok){const e=new Error("papan");e.kode=r.status;throw e;}return j;}
+const jsonPS=(b,h={})=>({method:"POST",headers:{"Content-Type":"application/json",...h},body:JSON.stringify(b)});
+/* tiap HP dapat nomor acak sendiri; tidak ada email atau kata sandi */
+async function masukPS(){if(PS.tk&&PS.tk.habis>Date.now()+60000)return PS.tk;const a=bacaJ("nyelip-papan");let j=null;
+  if(a&&a.r)try{const q=await kirimPS(`https://securetoken.googleapis.com/v1/token?key=${PS.key}`,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(a.r)});j={t:q.id_token,r:q.refresh_token,u:q.user_id,d:q.expires_in};}catch(e){if(e.kode!=400)throw e;}
+  if(!j){const q=await kirimPS(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${PS.key}`,jsonPS({returnSecureToken:true}));j={t:q.idToken,r:q.refreshToken,u:q.localId,d:q.expiresIn};}
+  tulisJ("nyelip-papan",{r:j.r,u:j.u});return PS.tk={t:j.t,u:j.u,habis:Date.now()+j.d*1000};}
+const KASAR=/anjing|bangsat|kontol|memek|ngentot|jancok|bajingan|goblok|fuck|nigg/i;
+const namaP=s=>{s=String(s||"").replace(/[^A-Za-z0-9 ._-]/g,"").replace(/^[^A-Za-z0-9]+/,"").trim().slice(0,16);return s.length>=2&&!KASAR.test(s.replace(/[ ._-]/g,""))?s:"";};
+const namaPS=()=>namaP(baca("nyelip-nama-papan"));
+/* skor ditaruh di antrean dulu, jadi tetap terkirim nanti kalau sinyal hilang */
+function antrePS(s,m,k){if(!(s>0))return;s=min(20000000,round(s));const q=bacaJ("nyelip-papan-antre")||{};for(const w of ["bulan","semua"]){const b=papanB(m,w);if(!q[b]||q[b].s<s)q[b]={s,k};}tulisJ("nyelip-papan-antre",q);}
+const dariPS=d=>{const f=d.fields||{};return {u:String(d.name).split("/").pop(),n:namaP(f.n&&f.n.stringValue)||"Pemain",s:+(f.s&&f.s.integerValue)||0,k:f.k&&f.k.stringValue};};
+async function sendiriPS(b,a){try{return dariPS(await kirimPS(urlPS(`/papan/${b}/skor/${a.u}`)));}catch(e){if(e.kode==404)return null;throw e;}}
+async function tulisPS(a,b,o){await kirimPS(urlPS(":commit"),jsonPS({writes:[{update:{name:`${akarPS()}/papan/${b}/skor/${a.u}`,fields:{n:{stringValue:o.n},s:{integerValue:String(o.s)},k:{stringValue:o.k}}},updateTransforms:[{fieldPath:"w",setToServerValue:"REQUEST_TIME"}]}]},{Authorization:"Bearer "+a.t}));}
+function kurasPS(){if(PS.sibuk)return PS.sibuk;return PS.sibuk=(async()=>{const n=namaPS(),q=bacaJ("nyelip-papan-antre");if(!adaPS()||!n||!q||!Object.keys(q).length)return;const a=await masukPS();
+  for(const b in q){const v=q[b];try{const d=await sendiriPS(b,a);if(!d||d.s<v.s)await tulisPS(a,b,{n,s:v.s,k:v.k});}catch(e){if(e.kode!=400&&e.kode!=403)throw e;}
+    const z=bacaJ("nyelip-papan-antre")||{};if(z[b]&&z[b].s<=v.s)delete z[b];tulisJ("nyelip-papan-antre",Object.keys(z).length?z:null);}})().finally(()=>{PS.sibuk=null;});}
+async function gantiNamaPS(n){const a=await masukPS();for(const m of ["narik","bebas"])for(const w of ["bulan","semua"]){const b=papanB(m,w),d=await sendiriPS(b,a);if(d&&d.n!=n)await tulisPS(a,b,{n,s:d.s,k:d.k});}}
+const ketPS=t=>{$("psS").textContent=t;};
+async function muatPS(){const no=++PS.no,b=papanB(PS.m,PS.w),L=$("psL");for(const [id,v] of [["psM",PS.m],["psW",PS.w]])for(const e of $(id).children)e.setAttribute("aria-pressed",e.dataset.id==v);L.textContent="";ketPS("Memuat skor…");
+  try{let gagal=false;try{await kurasPS();}catch(e){gagal=true;}
+    const j=await kirimPS(urlPS(`/papan/${b}:runQuery`),jsonPS({structuredQuery:{from:[{collectionId:"skor"}],orderBy:[{field:{fieldPath:"s"},direction:"DESCENDING"}],limit:50}}));if(no!=PS.no)return;
+    const D=j.filter(x=>x.document).map(x=>dariPS(x.document)),a=bacaJ("nyelip-papan"),u=a&&a.u;let ada=false;
+    D.forEach((d,i)=>{const e=document.createElement("li");for(const [c,t] of [["no",i+1],["nm",d.n],["kd",MOTOR.some(m=>m.id==d.k)?namaM(d.k):""],["sk",PS.m=="narik"?rp(d.s):fmt(d.s)]]){const s=document.createElement("span");s.className=c;s.textContent=t;e.appendChild(s);}if(d.u==u){e.className="aku";ada=true;}L.appendChild(e);});
+    if(!D.length)ketPS("Belum ada skor. Jadilah yang pertama!");else if(gagal)ketPS("Skormu belum terkirim. Nanti dicoba lagi otomatis.");else if(u&&!ada){const d=await sendiriPS(b,{u});if(no!=PS.no)return;ketPS(d?`Skor terbaikmu ${PS.m=="narik"?rp(d.s):fmt(d.s)}, belum masuk 50 besar.`:"");}else ketPS("");
+  }catch(e){if(no==PS.no)ketPS("Papan skor belum bisa dibuka. Cek internet, lalu coba lagi.");}}
+let balikPS=null;
+function bukaPS(b){$("papanL").hidden=!b;if(b){balikPS=document.activeElement;$("psN").value=namaPS()||namaP(baca("nyelip-nama"));$("psMod").hidden=!MOD;muatPS();$("psT").focus({preventScroll:true});}else if(balikPS)balikPS.focus({preventScroll:true});}
+$("psT").onclick=()=>{S.klik();bukaPS(false);};
+for(const [id,k] of [["psM","m"],["psW","w"]])$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;S.klik();PS[k]=b.dataset.id;muatPS();};
+$("psF").onsubmit=async e=>{e.preventDefault();S.klik();const n=namaP($("psN").value);if(!n){ketPS("Pakai 2 sampai 16 huruf atau angka, dan yang sopan ya.");return;}$("psN").value=n;$("psN").blur();const baru=namaPS()!=n;simpan("nyelip-nama-papan",n);tulisTombolPS();ketPS("Menyimpan…");try{if(baru&&bacaJ("nyelip-papan"))await gantiNamaPS(n);await muatPS();if(!$("psS").textContent)ketPS("Nama tersimpan. Skor terbaikmu terkirim otomatis tiap selesai main.");}catch(x){ketPS("Belum tersimpan di server. Cek internet, lalu coba lagi.");}};
+$("psH").onclick=async()=>{S.klik();if(!confirm("Hapus nama dan skormu dari papan skor?"))return;ketPS("Menghapus…");try{const q=bacaJ("nyelip-papan");if(q){const a=await masukPS();for(const m of ["narik","bebas"])for(const w of ["bulan","semua"])await kirimPS(urlPS(`/papan/${papanB(m,w)}/skor/${a.u}`),{method:"DELETE",headers:{Authorization:"Bearer "+a.t}});}simpan("nyelip-nama-papan","");tulisJ("nyelip-papan-antre",null);$("psN").value="";tulisTombolPS();await muatPS();ketPS("Skormu sudah dihapus.");}catch(e){ketPS("Belum terhapus. Cek internet, lalu coba lagi.");}};
+function tulisTombolPS(){for(const b of document.querySelectorAll(".tombolP"))b.textContent=namaPS()?"Papan skor":"Masuk papan skor";}
+for(const b of document.querySelectorAll(".tombolP"))b.onclick=()=>{S.klik();if(HASIL)PS.m=HASIL.m;bukaPS(true);};
+$("bukaPapan").onclick=()=>{S.klik();PS.m=SET.narik?"narik":"bebas";bukaPS(true);};
+for(const b of [$("bukaPapan"),...document.querySelectorAll(".tombolP")])b.hidden=!adaPS();tulisTombolPS();
+{const a=hasilTantangan;hasilTantangan=function(s,m){a(s,m);if(!adaPS()||MOD||s<=0)return;antrePS(s,m,MOTOR[pilihan].id);if(namaPS())kurasPS().catch(()=>{});};}
+addEventListener("online",()=>kurasPS().catch(()=>{}));
+addEventListener("keydown",e=>{if($("papanL").hidden)return;if(e.key=="Escape"){bukaPS(false);e.stopPropagation();}else if(e.target.tagName=="INPUT"||e.target.tagName!="BUTTON")e.stopPropagation();},true);
+/* =====================================================================
    13. LOOP UTAMA + penyesuaian mutu otomatis demi 60 FPS
    ===================================================================== */
 let nMini=0,last=performance.now(),nF=0,tF=0,tunggu=1;
@@ -2987,7 +3035,7 @@ titikPilih=max(0,+baca("nyelip-titik")||0);
 $("titik").onchange=e=>{titikPilih=+e.target.value;simpan("nyelip-titik",titikPilih);e.target.blur();pilihKota("kabupaten",true);};
 $("mini").addEventListener("click",()=>bukaPeta(true));
 pilihKota(PETA[baca("nyelip-kota")]?baca("nyelip-kota"):"jakarta");
-window.NYELIP={SES,simpanSesi,lanjutkan,bacaSesi,buatKode,bacaKode,mulaiKejadian,akhiriKejadian,KEJ,KRT,hasilTantangan,MOD,PROF,PROFK,jawabTawar,warga2,ambil,jalanWarga,MISI,TUT,punya,HARGAK,milik:()=>MILIK,isiDompet:n=>isiDompet(n),dompet:()=>dompet,naik:()=>naik(),turun:()=>turun(),VO,VOKAL,omong,sebut,pop:(...a)=>pop(...a),tabrak:(...a)=>tabrak(...a),kunciV,ORDER,UCAP,MOTOR,TOKOH,pilihKendaraan,pilihTokoh,pilihCat,bukaGarasi,GAR,getT:()=>T,SIN,LG,TJN,PB,setTujuan,hapusTujuan,daftarTempat,langkahLangit,setLangit:setSuasana,A,BF,LP,S,SN,mesin:(...a)=>mesin(...a),SUARA,audioMulai:()=>audioMulai(),N,EF,setEfek,semuaEfek,mulaiRekam,REK,langkahRekam,setTingkat,get tk(){return tk;},get fps(){return fps;},RT,SET,UP,setSuasana,setHelm,hitungRute,kejadian,PETA,IV,IW,camera,scene,sky,duniaG,get RC(){return RC;},papanLM,muatSekitar,bukaPeta,get KD(){return KD;},set titik(v){titikPilih=v;},G,tombol,aktif,langkah,visual,medan,M,pilihKota,gambarMini,STOK,get kota(){return K0;},gambar,hud,mulai,setMutu,renderer,kunci:b=>kunci=b};
+window.NYELIP={PS,antrePS,kurasPS,SES,simpanSesi,lanjutkan,bacaSesi,buatKode,bacaKode,mulaiKejadian,akhiriKejadian,KEJ,KRT,hasilTantangan,MOD,PROF,PROFK,jawabTawar,warga2,ambil,jalanWarga,MISI,TUT,punya,HARGAK,milik:()=>MILIK,isiDompet:n=>isiDompet(n),dompet:()=>dompet,naik:()=>naik(),turun:()=>turun(),VO,VOKAL,omong,sebut,pop:(...a)=>pop(...a),tabrak:(...a)=>tabrak(...a),kunciV,ORDER,UCAP,MOTOR,TOKOH,pilihKendaraan,pilihTokoh,pilihCat,bukaGarasi,GAR,getT:()=>T,SIN,LG,TJN,PB,setTujuan,hapusTujuan,daftarTempat,langkahLangit,setLangit:setSuasana,A,BF,LP,S,SN,mesin:(...a)=>mesin(...a),SUARA,audioMulai:()=>audioMulai(),N,EF,setEfek,semuaEfek,mulaiRekam,REK,langkahRekam,setTingkat,get tk(){return tk;},get fps(){return fps;},RT,SET,UP,setSuasana,setHelm,hitungRute,kejadian,PETA,IV,IW,camera,scene,sky,duniaG,get RC(){return RC;},papanLM,muatSekitar,bukaPeta,get KD(){return KD;},set titik(v){titikPilih=v;},G,tombol,aktif,langkah,visual,medan,M,pilihKota,gambarMini,STOK,get kota(){return K0;},gambar,hud,mulai,setMutu,renderer,kunci:b=>kunci=b};
 bacaTantangan();tulisLanjut();if(location.hash.startsWith("#pindah=")){const h=location.hash.slice(8);bukaPindah(true);periksaKode(h);}
 requestAnimationFrame(loop);
 {const ambilB=(u,f,n=0)=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json();}).then(f).catch(()=>{if(n<5)setTimeout(()=>ambilB(u,f,n+1),3000*(n+1));});

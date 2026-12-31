@@ -220,6 +220,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(max-height:460px) and (min-width:620px){#menu .duoM button{white-space:nowrap;font-size:16px;padding:6px 11px}#menu #bukaGarasi{font-size:16px;white-space:nowrap}}
 @media(max-height:460px) and (min-width:620px) and (max-width:900px){#menu #bukaGarasi{font-size:14px;padding-right:8px}#menu .duoM button{font-size:14px;padding:6px 8px}#bukaMisi b,#bukaMisi>:last-child:not(:first-child){display:none}}
 @media(max-height:400px) and (min-width:620px){#pilihMode small{display:none}#menu #pilihMode button{padding:4px 18px!important;min-height:38px}#menu .aksi button{padding-top:4px!important;padding-bottom:5px!important}#menu{gap:4px 8px!important}#menu #bukaGarasi{padding-top:3px;padding-bottom:3px}}
+</style>
+<style>#papanL{background:#1b0d0bf5;z-index:3;gap:9px}#papanL h2{font:italic 900 clamp(36px,8vw,68px)/.92 "Barlow Condensed",sans-serif;margin:0}#papanL>*{flex:none}#papanL .aksi{position:sticky;bottom:0;z-index:2}#papanL .pilih{gap:6px}#papanL .pilih button{min-height:42px;padding:5px 14px;font-size:18px}#papanL .pilih button[aria-pressed=true]{background:var(--kuning);color:#17120f;border-color:var(--kuning)}
+.psA{display:flex;flex-wrap:wrap;gap:8px 18px}#psL{list-style:none;margin:0;padding:0;width:min(620px,100%);flex:none}
+#psL li{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;gap:10px;align-items:baseline;padding:6px 10px;border-bottom:1px solid #fff2;font-size:19px}#psL span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#psL .no,#psL .kd{opacity:.7}#psL .kd{font-size:15px}#psL .sk{font-weight:800;color:var(--kuning);font-variant-numeric:tabular-nums}#psL .aku{background:var(--kuning);color:#17120f;border-radius:6px}#psL .aku .sk{color:inherit}
+#psS{min-height:1.3em;margin:0;color:var(--kuning)}#psF{display:flex;gap:8px;width:min(480px,100%);align-items:end}#psF label{flex:1;min-width:0;font-size:16px}#psN{display:block;width:100%;box-sizing:border-box;height:44px;margin-top:3px;border-radius:8px;border:2px solid #fff5;background:#0006;color:#fff;font:600 19px "Barlow Condensed",sans-serif;padding:0 12px;user-select:text;-webkit-user-select:text}
+.tombolP[hidden],#bukaPapan[hidden],#psMod[hidden]{display:none}#psK{font-size:15px!important;opacity:.85;margin:0;max-width:40em}
+@media(max-width:420px){#psL .kd{display:none}#psL li{grid-template-columns:30px minmax(0,1fr) auto}}
 #muat{justify-items:center;gap:14px}#muat img{border-radius:22px}#muat small{font:600 20px "Barlow Condensed",sans-serif}#mJalur{width:min(260px,64vw);height:12px;border-radius:6px;background:#0005;overflow:hidden}#mBar{display:block;height:100%;width:0;background:#ffc91f;transition:width .2s}#mUlang{margin-top:12px;padding:10px 24px;background:#ffc91f;color:#17120f;border-radius:8px}
 </style>
 </head>
@@ -266,7 +273,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div class="baris"><span>Suasana</span><div class="pilih" id="pilihSuasana" role="group" aria-label="Pilih suasana"><button data-id="auto">Otomatis</button><button data-id="siang">Siang</button><button data-id="sore">Sore</button><button data-id="malam">Malam</button><button data-id="hujan">Hujan</button></div></div>
   <div id="tantang" hidden><span id="ttT"></span><button id="ttX">Tutup</button></div>
   <div class="aksi"><button class="gas" id="lanjutkan" hidden>LANJUTKAN<small id="ljK"></small></button><button class="gas" id="mulai">GASPOL!</button><button class="sek" id="bukaBengkel">Bengkel<br><b id="dompet">Rp0</b></button><button class="sek" id="mEfek">Efek<br>grafis</button></div>
-  <div class="kakiM"><button class="sek" id="bukaPindah">Pindah HP</button><button class="sek" id="bukaKeluar">Keluar</button></div>
+  <div class="kakiM"><button class="sek" id="bukaPapan" hidden>Papan skor</button><button class="sek" id="bukaPindah">Pindah HP</button><button class="sek" id="bukaKeluar">Keluar</button></div>
   <p class="keys"><b>A D / ← →</b> belok &nbsp; <b>W / ↑</b> gas &nbsp; <b>S / ↓</b> rem &nbsp; <b>H</b> klakson &nbsp; <b>R</b> ulang &nbsp; <b>C</b> kamera &nbsp; <b>P</b> jeda &nbsp; <b>T</b> peta</p>
   <p id="sumber">Suara: rekaman CC0 dari <a href="https://freesound.org">Freesound</a>. Tubuh karakter: model CC0 MakeHuman, wajah dan baju dilukis ulang. Musik koplo, suara orang, dan foto gedung dibuat dengan AI.</p>
 </section>
@@ -280,7 +287,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div class="miR"></div>
   <button class="gas" id="lagi">MAIN LAGI</button>
   <p class="hasilT" hidden></p>
-  <div class="pilih"><button class="tombolT" hidden>Tantang teman</button><button id="gantiKota">Ganti kendaraan atau suasana</button></div>
+  <div class="pilih"><button class="tombolP" hidden></button><button class="tombolT" hidden>Tantang teman</button><button id="gantiKota">Ganti kendaraan atau suasana</button></div>
 </section>
 
 <section class="layar" id="jeda" hidden>
@@ -299,9 +306,18 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div class="miR"></div>
   <button class="gas" id="sLagi">NARIK LAGI</button>
   <p class="hasilT" hidden></p>
-  <div class="pilih"><button class="tombolT" hidden>Tantang teman</button><button id="sBengkel">Bengkel</button><button id="sMenu">Ke menu</button></div>
+  <div class="pilih"><button class="tombolP" hidden></button><button class="tombolT" hidden>Tantang teman</button><button id="sBengkel">Bengkel</button><button id="sMenu">Ke menu</button></div>
 </section>
 
+<section class="layar" id="papanL" hidden>
+  <h2>PAPAN SKOR</h2>
+  <div class="psA"><div class="pilih" id="psM" role="group" aria-label="Mode"><button data-id="narik">Narik</button><button data-id="bebas">Bebas</button></div><div class="pilih" id="psW" role="group" aria-label="Waktu"><button data-id="bulan">Bulan ini</button><button data-id="semua">Sepanjang masa</button></div></div>
+  <p id="psMod" hidden>Kamu sedang di mode MOD. Skor MOD tidak masuk papan.</p>
+  <form id="psF"><label>Nama di papan skor<input id="psN" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false"></label><button class="sek" type="submit">Simpan</button></form>
+  <p id="psK">Nama dan skormu bisa dilihat semua pemain. Pakai nama panggilan saja.</p>
+  <p id="psS" aria-live="polite"></p><ol id="psL"></ol>
+  <div class="aksi"><button class="gas" id="psT">KEMBALI</button><button class="sek" id="psH">Hapus skorku</button></div>
+</section>
 <section class="layar" id="pindahL" hidden>
   <h2>PINDAH HP</h2>
   <p>Simpanan tersimpan otomatis di HP ini. Untuk melanjutkan di HP lain, kirim linknya lalu buka di sana.</p>
@@ -348,7 +364,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="muat"><img src="ikon-192.png" alt="" width="96" height="96"><span>Nyelip Tipis</span><div id="mJalur"><i id="mBar"></i></div><small id="mPersen">0%</small></div>
 
 <script>
-(async()=>{const U="aset/game.e80d760d9b.js",N=4883674,m=document.getElementById("muat"),b=document.getElementById("mBar"),p=document.getElementById("mPersen");
+(async()=>{const U="aset/game.4d8b6bcf4b.js",N=4891566,m=document.getElementById("muat"),b=document.getElementById("mBar"),p=document.getElementById("mPersen");
 const jalan=u=>{const s=document.createElement("script");s.src=u;s.onerror=gagal;document.body.appendChild(s);};
 function gagal(){m.innerHTML='Gagal memuat game.<br><button id="mUlang">Coba lagi</button>';document.getElementById("mUlang").onclick=()=>location.reload();}
 try{const r=await fetch(U);if(!r.ok)throw 0;if(!r.body||!r.body.getReader)return jalan(U);const q=r.body.getReader(),K=[];let n=0;for(;;){const{done,value}=await q.read();if(done)break;K.push(value);n+=value.length;const x=Math.min(100,Math.round(n/N*100));b.style.width=x+"%";p.textContent=x+"%";}
