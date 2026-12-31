@@ -350,7 +350,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <button class="gas" id="tutupBengkel">SELESAI</button>
 </section>
 
-<section id="efek" hidden aria-label="Efek grafis"><h2>EFEK GRAFIS</h2><div class="pilih" id="pilihMutu" role="group" aria-label="Mutu gambar"><button data-m="auto">Otomatis</button><button data-m="hemat">Hemat</button><button data-m="tajam">Tajam</button></div><p id="infoFps"></p><div id="daftarEfek"></div>
+<section id="efek" hidden aria-label="Efek grafis"><h2>EFEK GRAFIS</h2><div class="pilih" id="pilihMutu" role="group" aria-label="Mutu gambar"><button data-m="auto">Otomatis</button><button data-m="hemat">Hemat</button><button data-m="tajam">Tajam</button></div><div class="pilih" id="pilihKam" role="group" aria-label="Gerak kamera"><button data-k="stabil">Kamera stabil</button><button data-k="sinematik">Kamera miring</button></div><p id="infoFps"></p><div id="daftarEfek"></div>
   <div class="pilih"><button class="sek utama" id="tutupEfek">Selesai</button><button class="sek" id="efOff">Matiin semua</button><button class="sek" id="efOn">Nyalain semua</button><button class="sek" id="mulaiRekam">Mode rekam</button></div></section>
 <div id="judulEfek" hidden><div id="jeN"></div><div id="jeT"><div id="jeA"></div><div id="jeB"></div></div></div>
 
@@ -364,7 +364,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="muat"><img src="ikon-192.png" alt="" width="96" height="96"><span>Nyelip Tipis</span><div id="mJalur"><i id="mBar"></i></div><small id="mPersen">0%</small></div>
 
 <script>
-(async()=>{const U="aset/game.4d8b6bcf4b.js",N=4891566,m=document.getElementById("muat"),b=document.getElementById("mBar"),p=document.getElementById("mPersen");
+(async()=>{const U="aset/game.2c5028cead.js",N=4892030,m=document.getElementById("muat"),b=document.getElementById("mBar"),p=document.getElementById("mPersen");
 const jalan=u=>{const s=document.createElement("script");s.src=u;s.onerror=gagal;document.body.appendChild(s);};
 function gagal(){m.innerHTML='Gagal memuat game.<br><button id="mUlang">Coba lagi</button>';document.getElementById("mUlang").onclick=()=>location.reload();}
 try{const r=await fetch(U);if(!r.ok)throw 0;if(!r.body||!r.body.getReader)return jalan(U);const q=r.body.getReader(),K=[];let n=0;for(;;){const{done,value}=await q.read();if(done)break;K.push(value);n+=value.length;const x=Math.min(100,Math.round(n/N*100));b.style.width=x+"%";p.textContent=x+"%";}
