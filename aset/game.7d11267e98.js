@@ -2977,6 +2977,7 @@ const PS={id:"nyelip-tipis",key:"AIzaSyApASKCHsyMS4HJZugTCrjB2uKePB7w1To",m:"nar
 const adaPS=()=>!!PS.id&&!!PS.key&&/github\.io$|^localhost$/.test(location.hostname);
 const akarPS=()=>`projects/${PS.id}/databases/(default)/documents`,urlPS=s=>`https://firestore.googleapis.com/v1/${akarPS()}${s}`;
 const papanB=(m,w)=>{const d=new Date();return m+"-"+(w=="bulan"?d.getUTCFullYear()+"-"+(d.getUTCMonth()+1):"semua");};
+const semuaB=()=>["narik","bebas"].flatMap(m=>["bulan","semua"].map(w=>papanB(m,w)));
 const bacaJ=k=>{try{const o=JSON.parse(localStorage.getItem(k)||"null");return o&&typeof o=="object"?o:null;}catch(e){return null;}},tulisJ=(k,o)=>{try{o?localStorage.setItem(k,JSON.stringify(o)):localStorage.removeItem(k);}catch(e){}};
 async function kirimPS(u,o){const r=await fetch(u,o),j=await r.json().catch(()=>null);if(!r.ok){const e=new Error("papan");e.kode=r.status;throw e;}return j;}
 const jsonPS=(b,h={})=>({method:"POST",headers:{"Content-Type":"application/json",...h},body:JSON.stringify(b)});
@@ -2994,9 +2995,9 @@ const dariPS=d=>{const f=d.fields||{};return {u:String(d.name).split("/").pop(),
 async function sendiriPS(b,a){try{return dariPS(await kirimPS(urlPS(`/papan/${b}/skor/${a.u}`)));}catch(e){if(e.kode==404)return null;throw e;}}
 async function tulisPS(a,b,o){await kirimPS(urlPS(":commit"),jsonPS({writes:[{update:{name:`${akarPS()}/papan/${b}/skor/${a.u}`,fields:{n:{stringValue:o.n},s:{integerValue:String(o.s)},k:{stringValue:o.k}}},updateTransforms:[{fieldPath:"w",setToServerValue:"REQUEST_TIME"}]}]},{Authorization:"Bearer "+a.t}));}
 function kurasPS(){if(PS.sibuk)return PS.sibuk;return PS.sibuk=(async()=>{const n=namaPS(),q=bacaJ("nyelip-papan-antre");if(!adaPS()||!n||!q||!Object.keys(q).length)return;const a=await masukPS();
-  for(const b in q){const v=q[b];try{const d=await sendiriPS(b,a);if(!d||d.s<v.s)await tulisPS(a,b,{n,s:v.s,k:v.k});}catch(e){if(e.kode!=400&&e.kode!=403)throw e;}
-    const z=bacaJ("nyelip-papan-antre")||{};if(z[b]&&z[b].s<=v.s)delete z[b];tulisJ("nyelip-papan-antre",Object.keys(z).length?z:null);}})().finally(()=>{PS.sibuk=null;});}
-async function gantiNamaPS(n){const a=await masukPS();for(const m of ["narik","bebas"])for(const w of ["bulan","semua"]){const b=papanB(m,w),d=await sendiriPS(b,a);if(d&&d.n!=n)await tulisPS(a,b,{n,s:d.s,k:d.k});}}
+  await Promise.all(Object.keys(q).map(async b=>{const v=q[b];try{const d=await sendiriPS(b,a);if(!d||d.s<v.s)await tulisPS(a,b,{n,s:v.s,k:v.k});}catch(e){if(e.kode!=400&&e.kode!=403)throw e;}
+    const z=bacaJ("nyelip-papan-antre")||{};if(z[b]&&z[b].s<=v.s)delete z[b];tulisJ("nyelip-papan-antre",Object.keys(z).length?z:null);}));})().finally(()=>{PS.sibuk=null;});}
+async function gantiNamaPS(n){const a=await masukPS();await Promise.all(semuaB().map(async b=>{const d=await sendiriPS(b,a);if(d&&d.n!=n)await tulisPS(a,b,{n,s:d.s,k:d.k});}));}
 const ketPS=t=>{$("psS").textContent=t;};
 async function muatPS(){const no=++PS.no,b=papanB(PS.m,PS.w),L=$("psL");for(const [id,v] of [["psM",PS.m],["psW",PS.w]])for(const e of $(id).children)e.setAttribute("aria-pressed",e.dataset.id==v);L.textContent="";ketPS("Memuat skor…");
   try{let gagal=false;try{await kurasPS();}catch(e){gagal=true;}
@@ -3010,7 +3011,7 @@ function bukaPS(b){$("papanL").hidden=!b;if(b){balikPS=document.activeElement;$(
 $("psT").onclick=()=>{S.klik();bukaPS(false);};
 for(const [id,k] of [["psM","m"],["psW","w"]])$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;S.klik();PS[k]=b.dataset.id;muatPS();};
 $("psF").onsubmit=async e=>{e.preventDefault();S.klik();const n=namaP($("psN").value);if(!n){ketPS("Pakai 2 sampai 16 huruf atau angka, dan yang sopan ya.");return;}$("psN").value=n;$("psN").blur();const baru=namaPS()!=n;simpan("nyelip-nama-papan",n);tulisTombolPS();ketPS("Menyimpan…");try{if(baru&&bacaJ("nyelip-papan"))await gantiNamaPS(n);await muatPS();if(!$("psS").textContent)ketPS("Nama tersimpan. Skor terbaikmu terkirim otomatis tiap selesai main.");}catch(x){ketPS("Belum tersimpan di server. Cek internet, lalu coba lagi.");}};
-$("psH").onclick=async()=>{S.klik();if(!confirm("Hapus nama dan skormu dari papan skor?"))return;ketPS("Menghapus…");try{const q=bacaJ("nyelip-papan");if(q){const a=await masukPS();for(const m of ["narik","bebas"])for(const w of ["bulan","semua"])await kirimPS(urlPS(`/papan/${papanB(m,w)}/skor/${a.u}`),{method:"DELETE",headers:{Authorization:"Bearer "+a.t}});}simpan("nyelip-nama-papan","");tulisJ("nyelip-papan-antre",null);$("psN").value="";tulisTombolPS();await muatPS();ketPS("Skormu sudah dihapus.");}catch(e){ketPS("Belum terhapus. Cek internet, lalu coba lagi.");}};
+$("psH").onclick=async()=>{S.klik();if(!confirm("Hapus nama dan skormu dari papan skor?"))return;ketPS("Menghapus…");try{const q=bacaJ("nyelip-papan");if(q){const a=await masukPS();await Promise.all(semuaB().map(b=>kirimPS(urlPS(`/papan/${b}/skor/${a.u}`),{method:"DELETE",headers:{Authorization:"Bearer "+a.t}})));}simpan("nyelip-nama-papan","");tulisJ("nyelip-papan-antre",null);$("psN").value="";tulisTombolPS();await muatPS();ketPS("Skormu sudah dihapus.");}catch(e){ketPS("Belum terhapus. Cek internet, lalu coba lagi.");}};
 function tulisTombolPS(){for(const b of document.querySelectorAll(".tombolP"))b.textContent=namaPS()?"Papan skor":"Masuk papan skor";}
 for(const b of document.querySelectorAll(".tombolP"))b.onclick=()=>{S.klik();if(HASIL)PS.m=HASIL.m;bukaPS(true);};
 $("bukaPapan").onclick=()=>{S.klik();PS.m=SET.narik?"narik":"bebas";bukaPS(true);};
