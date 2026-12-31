@@ -186,7 +186,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #misi{background:#17120ff7;z-index:25}#kabar{width:max-content}#hud.tutor #ucap{top:52%}#gBaris .gas{font-size:21px!important;padding:9px 20px 10px!important}
 @media(max-width:480px) and (min-height:461px){#tutor{top:calc(212px + var(--st))}}
 @media(max-height:460px){.miR{display:none}.mi{padding:5px 0;font-size:18px}.mi small{display:none}.mi u{height:5px}#misi .aksi{margin-top:4px}#gUang{font-size:16px}#gBaris{gap:8px;flex-wrap:nowrap}#gBaris .pilih{flex-wrap:nowrap}#gWarna button{width:30px;height:30px}#hud.tutor #ucap{top:42%}}
-#muat{justify-items:center;gap:14px}#muat img{border-radius:22px}#muat small{font:600 20px "Barlow Condensed",sans-serif}#mJalur{width:min(260px,64vw);height:12px;border-radius:6px;background:#0005;overflow:hidden}#mBar{display:block;height:100%;width:0;background:#ffc91f;transition:width .2s}#mUlang{margin-top:12px;padding:10px 24px;background:#ffc91f;color:#17120f;border-radius:8px}
+</style>
+<style>.potong #c,.potong #hud,.potong .layar,.potong #garasi,.potong #petaLayar,.potong #muat{height:var(--tl)!important;bottom:auto!important}.potong #touch{top:0;bottom:auto;height:var(--tl)}.potong #efek{bottom:calc(100% - var(--tl))}
+.layar{touch-action:pan-y;overscroll-behavior:contain}.layar *{touch-action:pan-y}
+#menu .aksi{position:sticky;bottom:0;z-index:2}#muat{justify-items:center;gap:14px}#muat img{border-radius:22px}#muat small{font:600 20px "Barlow Condensed",sans-serif}#mJalur{width:min(260px,64vw);height:12px;border-radius:6px;background:#0005;overflow:hidden}#mBar{display:block;height:100%;width:0;background:#ffc91f;transition:width .2s}#mUlang{margin-top:12px;padding:10px 24px;background:#ffc91f;color:#17120f;border-radius:8px}
 </style>
 </head>
 <body>
@@ -289,7 +292,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="muat"><img src="ikon-192.png" alt="" width="96" height="96"><span>Nyelip Tipis</span><div id="mJalur"><i id="mBar"></i></div><small id="mPersen">0%</small></div>
 
 <script>
-(async()=>{const U="aset/game.4534262121.js",N=10260277,m=document.getElementById("muat"),b=document.getElementById("mBar"),p=document.getElementById("mPersen");
+(async()=>{const U="aset/game.ba53d0d581.js",N=10261742,m=document.getElementById("muat"),b=document.getElementById("mBar"),p=document.getElementById("mPersen");
 const jalan=u=>{const s=document.createElement("script");s.src=u;s.onerror=gagal;document.body.appendChild(s);};
 function gagal(){m.innerHTML='Gagal memuat game.<br><button id="mUlang">Coba lagi</button>';document.getElementById("mUlang").onclick=()=>location.reload();}
 try{const r=await fetch(U);if(!r.ok)throw 0;if(!r.body||!r.body.getReader)return jalan(U);const q=r.body.getReader(),K=[];let n=0;for(;;){const{done,value}=await q.read();if(done)break;K.push(value);n+=value.length;const x=Math.min(100,Math.round(n/N*100));b.style.width=x+"%";p.textContent=x+"%";}
