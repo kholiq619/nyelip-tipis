@@ -211,7 +211,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div class="baris"><span>Suasana</span><div class="pilih" id="pilihSuasana" role="group" aria-label="Pilih suasana"><button data-id="auto">Otomatis</button><button data-id="siang">Siang</button><button data-id="sore">Sore</button><button data-id="malam">Malam</button><button data-id="hujan">Hujan</button></div></div>
   <div class="aksi"><button class="gas" id="mulai">GASPOL!</button><button class="sek" id="bukaBengkel">Bengkel<br><b id="dompet">Rp0</b></button><button class="sek" id="mEfek">Efek<br>grafis</button></div>
   <p class="keys"><b>A D / ← →</b> belok &nbsp; <b>W / ↑</b> gas &nbsp; <b>S / ↓</b> rem &nbsp; <b>H</b> klakson &nbsp; <b>R</b> ulang &nbsp; <b>C</b> kamera &nbsp; <b>P</b> jeda &nbsp; <b>T</b> peta</p>
-  <p id="sumber">Suara: rekaman CC0 dari <a href="https://freesound.org">Freesound</a>. Tubuh karakter: model CC0 MakeHuman, wajah dan baju dilukis ulang. Musik koplo dan foto gedung dibuat dengan AI.</p>
+  <p id="sumber">Suara: rekaman CC0 dari <a href="https://freesound.org">Freesound</a>. Tubuh karakter: model CC0 MakeHuman, wajah dan baju dilukis ulang. Musik koplo, suara orang, dan foto gedung dibuat dengan AI.</p>
 </section>
 
 <section class="layar" id="over" hidden>
@@ -261,7 +261,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="muat"><img src="ikon-192.png" alt="" width="96" height="96"><span>Nyelip Tipis</span><div id="mJalur"><i id="mBar"></i></div><small id="mPersen">0%</small></div>
 
 <script>
-(async()=>{const U="aset/game.31fdf8bc88.js",N=8385880,m=document.getElementById("muat"),b=document.getElementById("mBar"),p=document.getElementById("mPersen");
+(async()=>{const U="aset/game.2f1cad367f.js",N=10038420,m=document.getElementById("muat"),b=document.getElementById("mBar"),p=document.getElementById("mPersen");
 const jalan=u=>{const s=document.createElement("script");s.src=u;s.onerror=gagal;document.body.appendChild(s);};
 function gagal(){m.innerHTML='Gagal memuat game.<br><button id="mUlang">Coba lagi</button>';document.getElementById("mUlang").onclick=()=>location.reload();}
 try{const r=await fetch(U);if(!r.ok)throw 0;if(!r.body||!r.body.getReader)return jalan(U);const q=r.body.getReader(),K=[];let n=0;for(;;){const{done,value}=await q.read();if(done)break;K.push(value);n+=value.length;const x=Math.min(100,Math.round(n/N*100));b.style.width=x+"%";p.textContent=x+"%";}
