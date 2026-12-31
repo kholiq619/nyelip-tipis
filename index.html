@@ -169,7 +169,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media (max-width:560px){.kg{flex-basis:108px}.kg img{height:68px}}
 /* padat di HP */@media(max-width:480px) and (min-height:461px){#menu .keys{display:none!important}#menu .baris:has(#pilihSuasana)>span{display:none}#menu #pilihSuasana{max-width:100%!important;gap:5px}#menu #pilihSuasana button{padding:5px 9px;font-size:15px;min-height:40px}#menu .aksi{flex-wrap:nowrap;gap:8px}#menu .gas{font-size:26px!important;padding:10px 18px 12px!important}#menu .sek{padding:7px 9px;font-size:15px}#menu h1{font-size:46px!important}}
 /* kartu bisa digeser jari; layar menu yang panjang juga */
-#gKartu,#gKartu *{touch-action:pan-x}#gKartu{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;cursor:grab}#gKartu.tarik{cursor:grabbing}#gKartu.tarik .kg{pointer-events:none}.kg img{-webkit-user-drag:none;pointer-events:none}
+#gKartu,#gKartu *,#daftarTempat,#daftarTempat *{touch-action:pan-x}#daftarTempat{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}#daftarTempat>*{flex:none}#daftarTempat.tarik>*{pointer-events:none}#gKartu{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;cursor:grab}#gKartu.tarik{cursor:grabbing}#gKartu.tarik .kg{pointer-events:none}.kg img{-webkit-user-drag:none;pointer-events:none}
 </style>
 <style>.kg.kunci img{filter:grayscale(.85) brightness(.8)}.kg.kunci small{color:#ffd21f;font-weight:800;display:flex;align-items:center;gap:4px}.kg svg{width:12px;height:12px;flex:none}@media (max-height:480px){.kg.kunci small{display:flex}}
 #gUang{font-size:18px;font-weight:800;color:#ffd21f;margin-left:auto}#gBaris #gKembali{min-height:44px;padding:6px 14px}#gBaris #gUang~.gas{margin-left:0}#gSelesai[disabled]{filter:grayscale(1);opacity:.65;cursor:default}
@@ -369,7 +369,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 let h=location.hash.slice(1);try{if(!localStorage.getItem("pindah-alamat")){const d={};let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),v=localStorage.getItem(k);if(k.startsWith("mod-nyelip-")){d["m:"+k.slice(11)]=v;n++;}else if(k.startsWith("nyelip-")&&!/^nyelip-(papan|tantang)/.test(k)){d[k.slice(7)]=v;n++;}}
 if(n){const b=new Uint8Array(await new Response(new Blob([JSON.stringify({v:1,d})]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());let s="";for(const x of b)s+=String.fromCharCode(x);h="bawa="+btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")+(h?"~"+h:"");}localStorage.setItem("pindah-alamat","1");}}catch(e){}
 location.replace(BR+(h?"#"+h:""));return;}catch(e){}
-const U="aset/game.6ad929d0a7.js",N=4982452,m=document.getElementById("muat"),b=document.getElementById("mBar"),p=document.getElementById("mPersen");
+const U="aset/game.c6ab1d7b53.js",N=4982479,m=document.getElementById("muat"),b=document.getElementById("mBar"),p=document.getElementById("mPersen");
 const jalan=u=>{const s=document.createElement("script");s.src=u;s.onerror=gagal;document.body.appendChild(s);};
 function gagal(){m.innerHTML='Gagal memuat game.<br><button id="mUlang">Coba lagi</button>';document.getElementById("mUlang").onclick=()=>location.reload();}
 try{const r=await fetch(U);if(!r.ok)throw 0;if(!r.body||!r.body.getReader)return jalan(U);const q=r.body.getReader(),K=[];let n=0;for(;;){const{done,value}=await q.read();if(done)break;K.push(value);n+=value.length;const x=Math.min(100,Math.round(n/N*100));b.style.width=x+"%";p.textContent=x+"%";}

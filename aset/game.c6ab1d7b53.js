@@ -2386,7 +2386,7 @@ for(const b of $("gTab").children)b.onclick=()=>{S.klik();GAR.tab=b.dataset.t;is
 $("bukaGarasi").onclick=()=>{S.klik();bukaGarasi(true);};$("gSelesai").onclick=()=>{if(!beliGarasi()){S.klik();bukaGarasi(false);}};$("gKembali").onclick=()=>{S.klik();bukaGarasi(false);};
 {const z=$("gLihat");z.addEventListener("pointerdown",e=>{GAR.seret=[e.pointerId,e.clientX];try{z.setPointerCapture(e.pointerId);}catch(_){ }});z.addEventListener("pointermove",e=>{if(GAR.seret&&GAR.seret[0]==e.pointerId){GAR.va=-(e.clientX-GAR.seret[1])*.009;GAR.a+=GAR.va;GAR.seret[1]=e.clientX;}});for(const n of ["pointerup","pointercancel"])z.addEventListener(n,()=>GAR.seret=null);}
 /* tetikus: roda dan tarik untuk menggeser kartu (jari memakai geser bawaan) */
-{const k=$("gKartu");let x0=null,s0=0;k.addEventListener("wheel",e=>{if(abs(e.deltaY)>abs(e.deltaX)){k.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});
+for(const k of [$("gKartu"),$("daftarTempat")]){let x0=null,s0=0;k.addEventListener("wheel",e=>{if(abs(e.deltaY)>abs(e.deltaX)){k.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});
   k.addEventListener("pointerdown",e=>{if(e.pointerType=="mouse"&&!e.button){x0=e.clientX;s0=k.scrollLeft;}});addEventListener("pointermove",e=>{if(x0===null)return;const d=e.clientX-x0;if(abs(d)>6)k.classList.add("tarik");k.scrollLeft=s0-d;});addEventListener("pointerup",()=>{x0=null;setTimeout(()=>k.classList.remove("tarik"),0);});}
 addEventListener("keydown",e=>{if(e.key=="Escape"&&GAR.buka){e.stopPropagation();bukaGarasi(false);}},true);
 /* kamera menu & garasi: berputar pelan mengelilingi kendaraan */
