@@ -417,7 +417,7 @@ vec3 hidupkan(vec3 p,float w){float t=sendi.x;if(t<.5)return p;
  if(t<4.5)return _rx(p-q,-g.z)+q;
  if(t<5.5)return g.w>.5?p:mix(q,p,1.-w);
  if(t<6.5)return g.w<.5?p:mix(q,p,1.-w);
- if(t<7.5){q=vec3(0.,0.,sendi.z)*w;return _ry(p-q,g.y*a)+q;}
+ if(t<7.5){q=vec3(sendi.y,0.,sendi.z)*w;return _ry(p-q,g.y*a)+q;}
  if(t<8.5){q=vec3(sendi.z,sendi.y,0.)*w;p-=q;float b=sin(uT*3.2+ph)*a,c=cos(b),s=sin(b);return vec3(c*p.x-s*p.y,s*p.x+c*p.y,p.z)+q;}
  if(t>15.9){float b=min(1.,(t-16.)/.9);q=vec3(0.,sendi.y,0.)*w;vec3 l=q-vec3(0.,sendi.z,0.)*w;float f=g.x+(a>0.?0.:3.14159);p=_rx(p-l,-1.05*b*max(0.,cos(f))*g.y)+l;return _rx(p-q,a*sin(g.x)*g.y)+q;} // 16.95 kaki manusia halus
  if(t>11.5){vec2 H=vec2(.93,.2),C=vec2(.3,.03);float th0=(sendi.y>0.?0.:3.14159265),th=th0+g.z*.5;
@@ -428,7 +428,7 @@ vec3 hidupkan(vec3 p,float w){float t=sendi.x;if(t<.5)return p;
   vec2 k0=H+d0/l0*x0+vec2(-d0.y,d0.x)/l0*sqrt(max(0.,.455*.455-x0*x0))*(d0.x<0.?1.:-1.),k1=H+d1/l1*x1+vec2(-d1.y,d1.x)/l1*sqrt(max(0.,.455*.455-x1*x1))*(d1.x<0.?1.:-1.);
   if(t<12.5){vec2 u=k0-H,v=k1-H;q=vec3(0.,H)*w;return _rx(p-q,atan(v.y,v.x)-atan(u.y,u.x))+q;}
   vec2 u=a0-k0,v=a1-k1;q=vec3(0.,k0)*w;return _rx(p-q,atan(v.y,v.x)-atan(u.y,u.x))+vec3(0.,k1)*w;}
- if(t<10.5){q=vec3(0.,0.,sendi.z)*w;return _ry(p-q,(sin(uT*.7+ph)+.5*sin(uT*1.9+ph*2.))*a)+q;}
+ if(t<10.5){q=vec3(sendi.y,0.,sendi.z)*w;return _ry(p-q,(sin(uT*.7+ph)+.5*sin(uT*1.9+ph*2.))*a)+q;}
  return _rx(p-q,(.5+.5*sin(uT*1.7+ph))*a)+q;}`;
 function pasangHidup(m){m.onBeforeCompile=s=>{s.uniforms.uT=jamU;s.uniforms.uP=pemU;s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\n"+GLSL_HIDUP).replace("#include <beginnormal_vertex>","#include <beginnormal_vertex>\nobjectNormal=hidupkan(objectNormal,0.);").replace("#include <begin_vertex>","#include <begin_vertex>\ntransformed=hidupkan(transformed,1.);");};m.customProgramCacheKey=()=>"hidup";return m;}
 for(const k of ["cat","doff","kaca","krom"])pasangHidup(MAT[k]);
@@ -983,11 +983,11 @@ function orangG(K,P,o={}){const id=P.m,lv=RINCI>.8&&siapO[id]?"a":RINCI>.7?"m":R
     const NN=new Float32Array(L.nl*3),I=L.I,las=L.las;for(let f=0;f<I.length;f+=3){const a=I[f]*3,b=I[f+1]*3,c=I[f+2]*3,ux=Q[b]-Q[a],uy=Q[b+1]-Q[a+1],uz=Q[b+2]-Q[a+2],vx=Q[c]-Q[a],vy=Q[c+1]-Q[a+1],vz=Q[c+2]-Q[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;for(let k=0;k<3;k++){const w=las[I[f+k]]*3;NN[w]+=nx;NN[w+1]+=ny;NN[w+2]+=nz;}}
     const bb=(i,A)=>{let s=0,t=0;for(let k=0;k<4;k++){const w=bw[i*4+k];t+=w;if(A[bi[i*4+k]])s+=w;}return s/t;};
     const mat=lv=="a"?"o_"+id:"doff",k=K.p[mat]||(K.p[mat]={pos:[],nor:[],uv:[],col:[]});if(!k.sen)k.sen=[];while(k.sen.length<k.pos.length/3*4)k.sen.push(0);
-    const S=new Float32Array(n*4),ht=T.N.kepala,JP=T.N;let ada=false;const set=(i,a,b,c,d)=>{S[i*4]=a;S[i*4+1]=b;S[i*4+2]=c;S[i*4+3]=d;ada=true;};
+    const S=new Float32Array(n*4),ht=T.N.kepala.clone().applyMatrix4(K.base),JP={};for(const n of ['pahaR','pahaL','betisR','lenganR'])JP[n]=T.N[n].clone().applyMatrix4(K.base);let ada=false;const set=(i,a,b,c,d)=>{S[i*4]=a;S[i*4+1]=b;S[i*4+2]=c;S[i*4+3]=d;ada=true;};
     for(let i=0;i<n;i++){if(o.kayuh){const kR=bb(i,KLK.kR),kL=bb(i,KLK.kL);if(kR>.5||kL>.5){const s=kR>kL?"R":"L",g=s=="R"?1:-1;set(i,bb(i,KLK["s"+s])>.5?15:bb(i,KLK["b"+s])>.5?13:12,g,0,0);continue;}}
       if(o.jalan){const kR=bb(i,KLK.kR),kL=bb(i,KLK.kL),w=abs(kR-kL);if(kR+kL>.08&&!ORG[id].rk||w>.05){const g=kR>kL?1:-1,b=bb(i,g>0?KLK.bR:KLK.bL);set(i,16+min(.9,b*.9),JP.pahaR.y,JP.pahaR.y-JP.betisR.y,g*.5*max(.02,w));continue;}const tR=bb(i,KLK.tR),tL=bb(i,KLK.tL);if(tR+tL>.05&&!(o.gestur&&tR>tL)){set(i,1,JP.lenganR.y,JP.lenganR.z,tR>tL?-.45*tR:.45*tL);continue;}}
       if(o.gestur){const w=bb(i,KLK.tR);if(w>.05){set(i,11,JP.lenganR.y,JP.lenganR.z,.22*w);continue;}}
-      const w=bb(i,KLK.kep)+bb(i,KLK.leh)*.45;if(w>.05){if(o.toleh7)set(i,7,0,ht.z,w);else if(!o.kaki&&!o.diam)set(i,10,0,ht.z,(o.jalan?.18:.35)*w);}}
+      const w=bb(i,KLK.kep)+bb(i,KLK.leh)*.45;if(w>.05){if(o.toleh7)set(i,7,ht.x,ht.z,w);else if(!o.kaki&&!o.diam)set(i,10,ht.x,ht.z,(o.jalan?.18:.35)*w);}}
     const N=[],b=new THREE.Vector3(),B=K.base,nm=new THREE.Matrix3().getNormalMatrix(B),g0=L.g[0]*3,g1=L.g[1]*3,cT=P.warnaT;const PT=new Float32Array(n*3),NT=new Float32Array(n*3);
     for(let i=0;i<n;i++){b.set(Q[i*3],Q[i*3+1],Q[i*3+2]).applyMatrix4(B);PT[i*3]=b.x;PT[i*3+1]=b.y;PT[i*3+2]=b.z;const w=las[i]*3;b.set(NN[w],NN[w+1],NN[w+2]).applyMatrix3(nm).normalize();NT[i*3]=b.x;NT[i*3+1]=b.y;NT[i*3+2]=b.z;}
     for(let f=0;f<I.length;f+=3){if(o.helm&&f>=g0&&f<g1)continue;if(bagian||o.cuma){let ok=true;for(let q=0;q<3&&ok;q++){const i=I[f+q];if(o.cuma?bb(i,KLK.tR)+bb(i,KLK.tL)<.5:0)ok=false;}if(bagian){const w=(bb(I[f],KLK.kL)+bb(I[f+1],KLK.kL)+bb(I[f+2],KLK.kL))/3>.5;if(w!=(bagian>1))ok=false;}if(!ok)continue;}
@@ -995,7 +995,7 @@ function orangG(K,P,o={}){const id=P.m,lv=RINCI>.8&&siapO[id]?"a":RINCI>.7?"m":R
         if(L.C){let r=L.C[i*3],g=L.C[i*3+1],c=L.C[i*3+2];if(cT){const a=(r+g+c)/3;r=g=c=.14+a*.9;}k.col.push(r,g,c);}else k.col.push(1,1,1);if(bagian>1)k.sen.push(bagian==2?6:5,JP.pahaL.y,JP.pahaL.z,0);else k.sen.push(S[i*4],S[i*4+1],S[i*4+2],S[i*4+3]);}if(ada||bagian>1)K.hidup=true;}
     return T;};
   let T;if(o.turun&&o.kaki&&!ORG[id].rk&&!o.cuma){T=pasang(o,1);pasang(o,2);pasang({...o,kakiL:o.turun},3);}else T=pasang(o,0);
-  if(o.helm&&!o.cuma){const Z=ORG[id].K,s=(Z[1][1]-Z[0][1])/.235*(ORG[id].hj?1.03:1),c=V3(Z[0],Z[1],.5),Jk=T.J.kepala,p=new THREE.Vector3(0,c[1]-.0,c[2]).sub(Jk).applyQuaternion(T.R.kepala).add(T.N.kepala),b0=K.base,sd=K.sd;K.base=b0.clone().multiply(new THREE.Matrix4().compose(p,T.R.kepala,new THREE.Vector3(s,s,s)));if(o.toleh7)K.sd=[7,0,T.N.kepala.z,1];helmG(K,o.helm);K.sd=sd;K.base=b0;}
+  if(o.helm&&!o.cuma){const Z=ORG[id].K,s=(Z[1][1]-Z[0][1])/.235*(ORG[id].hj?1.03:1),c=V3(Z[0],Z[1],.5),Jk=T.J.kepala,p=new THREE.Vector3(0,c[1]-.0,c[2]).sub(Jk).applyQuaternion(T.R.kepala).add(T.N.kepala),b0=K.base,sd=K.sd;K.base=b0.clone().multiply(new THREE.Matrix4().compose(p,T.R.kepala,new THREE.Vector3(s,s,s)));if(o.toleh7){const q=T.N.kepala.clone().applyMatrix4(b0);K.sd=[7,q.x,q.z,1];}helmG(K,o.helm);K.sd=sd;K.base=b0;}
   return K;}
 const TOKOH=[
  {id:"bayu",m:"bayu",nama:"Bayu",ket:"Kurir jaket hijau",w:0,helmC:{c:0x1f8a50,garis:0xf0f0ea}},
@@ -2245,6 +2245,9 @@ function bukaGarasi(b,tab){GAR.buka=b;if(tab)GAR.tab=tab;$("garasi").hidden=!b;$
 for(const b of $("gTab").children)b.onclick=()=>{S.klik();GAR.tab=b.dataset.t;isiGarasi();};
 $("bukaGarasi").onclick=()=>{S.klik();bukaGarasi(true);};$("gSelesai").onclick=()=>{S.klik();bukaGarasi(false);};
 {const z=$("gLihat");z.addEventListener("pointerdown",e=>{GAR.seret=[e.pointerId,e.clientX];try{z.setPointerCapture(e.pointerId);}catch(_){ }});z.addEventListener("pointermove",e=>{if(GAR.seret&&GAR.seret[0]==e.pointerId){GAR.va=-(e.clientX-GAR.seret[1])*.009;GAR.a+=GAR.va;GAR.seret[1]=e.clientX;}});for(const n of ["pointerup","pointercancel"])z.addEventListener(n,()=>GAR.seret=null);}
+/* tetikus: roda dan tarik untuk menggeser kartu (jari memakai geser bawaan) */
+{const k=$("gKartu");let x0=null,s0=0;k.addEventListener("wheel",e=>{if(abs(e.deltaY)>abs(e.deltaX)){k.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});
+  k.addEventListener("pointerdown",e=>{if(e.pointerType=="mouse"&&!e.button){x0=e.clientX;s0=k.scrollLeft;}});addEventListener("pointermove",e=>{if(x0===null)return;const d=e.clientX-x0;if(abs(d)>6)k.classList.add("tarik");k.scrollLeft=s0-d;});addEventListener("pointerup",()=>{x0=null;setTimeout(()=>k.classList.remove("tarik"),0);});}
 addEventListener("keydown",e=>{if(e.key=="Escape"&&GAR.buka){e.stopPropagation();bukaGarasi(false);}},true);
 /* kamera menu & garasi: berputar pelan mengelilingi kendaraan */
 function kameraMenu(potret){const M=MOTOR[pilihan],k=M.r2?1:max(1.12,(M.L*.62+M.W*.6+1.0)/2.35),t=G.waktu;if(GAR.buka&&!GAR.seret){GAR.va=damp(GAR.va,.0042,2,.016);GAR.a+=GAR.va;}

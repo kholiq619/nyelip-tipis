@@ -168,6 +168,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media (max-height:480px){.kg{flex-basis:104px}.kg img{height:48px}.kg small{display:none}#gStat{display:none}#gAtas h2{font-size:32px}#gBaris{padding-bottom:6px}#gBaris .gas{padding:4px 18px}}
 @media (max-width:560px){.kg{flex-basis:108px}.kg img{height:68px}}
 /* padat di HP */@media(max-width:480px) and (min-height:461px){#menu .keys{display:none!important}#menu .baris:has(#pilihSuasana)>span{display:none}#menu #pilihSuasana{max-width:100%!important;gap:5px}#menu #pilihSuasana button{padding:5px 9px;font-size:15px;min-height:40px}#menu .aksi{flex-wrap:nowrap;gap:8px}#menu .gas{font-size:26px!important;padding:10px 18px 12px!important}#menu .sek{padding:7px 9px;font-size:15px}#menu h1{font-size:46px!important}}
+/* kartu bisa digeser jari; layar menu yang panjang juga */
+#gKartu,#gKartu *{touch-action:pan-x}#gKartu{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;cursor:grab}#gKartu.tarik{cursor:grabbing}#gKartu.tarik .kg{pointer-events:none}.kg img{-webkit-user-drag:none;pointer-events:none}
 #muat{justify-items:center;gap:14px}#muat img{border-radius:22px}#muat small{font:600 20px "Barlow Condensed",sans-serif}#mJalur{width:min(260px,64vw);height:12px;border-radius:6px;background:#0005;overflow:hidden}#mBar{display:block;height:100%;width:0;background:#ffc91f;transition:width .2s}#mUlang{margin-top:12px;padding:10px 24px;background:#ffc91f;color:#17120f;border-radius:8px}
 </style>
 </head>
@@ -259,7 +261,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="muat"><img src="ikon-192.png" alt="" width="96" height="96"><span>Nyelip Tipis</span><div id="mJalur"><i id="mBar"></i></div><small id="mPersen">0%</small></div>
 
 <script>
-(async()=>{const U="aset/game.0b45c4180d.js",N=8385122,m=document.getElementById("muat"),b=document.getElementById("mBar"),p=document.getElementById("mPersen");
+(async()=>{const U="aset/game.31fdf8bc88.js",N=8385880,m=document.getElementById("muat"),b=document.getElementById("mBar"),p=document.getElementById("mPersen");
 const jalan=u=>{const s=document.createElement("script");s.src=u;s.onerror=gagal;document.body.appendChild(s);};
 function gagal(){m.innerHTML='Gagal memuat game.<br><button id="mUlang">Coba lagi</button>';document.getElementById("mUlang").onclick=()=>location.reload();}
 try{const r=await fetch(U);if(!r.ok)throw 0;if(!r.body||!r.body.getReader)return jalan(U);const q=r.body.getReader(),K=[];let n=0;for(;;){const{done,value}=await q.read();if(done)break;K.push(value);n+=value.length;const x=Math.min(100,Math.round(n/N*100));b.style.width=x+"%";p.textContent=x+"%";}
