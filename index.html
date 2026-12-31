@@ -227,7 +227,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #psS{min-height:1.3em;margin:0;color:var(--kuning)}#psF{display:flex;gap:8px;width:min(480px,100%);align-items:end}#psF label{flex:1;min-width:0;font-size:16px}#psN{display:block;width:100%;box-sizing:border-box;height:44px;margin-top:3px;border-radius:8px;border:2px solid #fff5;background:#0006;color:#fff;font:600 19px "Barlow Condensed",sans-serif;padding:0 12px;user-select:text;-webkit-user-select:text}
 .tombolP[hidden],#bukaPapan[hidden],#psMod[hidden]{display:none}#psK{font-size:15px!important;opacity:.85;margin:0;max-width:40em}
 @media(max-width:420px){#psL .kd{display:none}#psL li{grid-template-columns:30px minmax(0,1fr) auto}}
-#muat{justify-items:center;gap:14px}#muat img{border-radius:22px}#muat small{font:600 20px "Barlow Condensed",sans-serif}#mJalur{width:min(260px,64vw);height:12px;border-radius:6px;background:#0005;overflow:hidden}#mBar{display:block;height:100%;width:0;background:#ffc91f;transition:width .2s}#mUlang{margin-top:12px;padding:10px 24px;background:#ffc91f;color:#17120f;border-radius:8px}
+</style>
+<style>#touch #tMundur{font-size:clamp(11px,3vw,19px);padding:0}.touch #hud.md #speedo{margin-bottom:calc(clamp(52px,14vw,72px) + 14px)}@media(min-width:700px) and (min-height:620px){.touch #hud.md #speedo{margin-bottom:98px}}#touch #tMundur.umpet{visibility:hidden}#muat{justify-items:center;gap:14px}#muat img{border-radius:22px}#muat small{font:600 20px "Barlow Condensed",sans-serif}#mJalur{width:min(260px,64vw);height:12px;border-radius:6px;background:#0005;overflow:hidden}#mBar{display:block;height:100%;width:0;background:#ffc91f;transition:width .2s}#mUlang{margin-top:12px;padding:10px 24px;background:#ffc91f;color:#17120f;border-radius:8px}
 </style>
 </head>
 <body>
@@ -258,7 +259,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <button id="tKanan" aria-label="Kanan"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3v18l13-9z"/></svg></button>
   </div>
   <div class="g">
-    <div class="v"><button id="tHorn">TIN!</button><button id="tRem">REM</button></div>
+    <div class="v"><button id="tMundur" class="umpet">MUNDUR</button><button id="tHorn">TIN!</button><button id="tRem">REM</button></div>
     <button id="tGas">GAS</button>
   </div>
 </div>
@@ -274,7 +275,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div id="tantang" hidden><span id="ttT"></span><button id="ttX">Tutup</button></div>
   <div class="aksi"><button class="gas" id="lanjutkan" hidden>LANJUTKAN<small id="ljK"></small></button><button class="gas" id="mulai">GASPOL!</button><button class="sek" id="bukaBengkel">Bengkel<br><b id="dompet">Rp0</b></button><button class="sek" id="mEfek">Efek<br>grafis</button></div>
   <div class="kakiM"><button class="sek" id="bukaPapan" hidden>Papan skor</button><button class="sek" id="bukaPindah">Pindah HP</button><button class="sek" id="bukaKeluar">Keluar</button></div>
-  <p class="keys"><b>A D / ← →</b> belok &nbsp; <b>W / ↑</b> gas &nbsp; <b>S / ↓</b> rem &nbsp; <b>H</b> klakson &nbsp; <b>R</b> ulang &nbsp; <b>C</b> kamera &nbsp; <b>P</b> jeda &nbsp; <b>T</b> peta</p>
+  <p class="keys"><b>A D / ← →</b> belok &nbsp; <b>W / ↑</b> gas &nbsp; <b>S / ↓</b> rem &nbsp; <b>X</b> mundur &nbsp; <b>H</b> klakson &nbsp; <b>R</b> ulang &nbsp; <b>C</b> kamera &nbsp; <b>P</b> jeda &nbsp; <b>T</b> peta</p>
   <p id="sumber">Suara: rekaman CC0 dari <a href="https://freesound.org">Freesound</a>. Tubuh karakter: model CC0 MakeHuman, wajah dan baju dilukis ulang. Musik koplo, suara orang, dan foto gedung dibuat dengan AI.</p>
 </section>
 
@@ -368,7 +369,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 let h=location.hash.slice(1);try{if(!localStorage.getItem("pindah-alamat")){const d={};let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),v=localStorage.getItem(k);if(k.startsWith("mod-nyelip-")){d["m:"+k.slice(11)]=v;n++;}else if(k.startsWith("nyelip-")&&!/^nyelip-(papan|tantang)/.test(k)){d[k.slice(7)]=v;n++;}}
 if(n){const b=new Uint8Array(await new Response(new Blob([JSON.stringify({v:1,d})]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());let s="";for(const x of b)s+=String.fromCharCode(x);h="bawa="+btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")+(h?"~"+h:"");}localStorage.setItem("pindah-alamat","1");}}catch(e){}
 location.replace(BR+(h?"#"+h:""));return;}catch(e){}
-const U="aset/game.1e8b7ec96f.js",N=4894743,m=document.getElementById("muat"),b=document.getElementById("mBar"),p=document.getElementById("mPersen");
+const U="aset/game.47f38be581.js",N=4897884,m=document.getElementById("muat"),b=document.getElementById("mBar"),p=document.getElementById("mPersen");
 const jalan=u=>{const s=document.createElement("script");s.src=u;s.onerror=gagal;document.body.appendChild(s);};
 function gagal(){m.innerHTML='Gagal memuat game.<br><button id="mUlang">Coba lagi</button>';document.getElementById("mUlang").onclick=()=>location.reload();}
 try{const r=await fetch(U);if(!r.ok)throw 0;if(!r.body||!r.body.getReader)return jalan(U);const q=r.body.getReader(),K=[];let n=0;for(;;){const{done,value}=await q.read();if(done)break;K.push(value);n+=value.length;const x=Math.min(100,Math.round(n/N*100));b.style.width=x+"%";p.textContent=x+"%";}
