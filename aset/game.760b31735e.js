@@ -2923,9 +2923,13 @@ const SAH={dompet:nN(0,999999999),rekor:nN(0,99999999),kendaraan:v=>MOTOR.some(m
   "shift-jakarta":v=>{const a=JSON.parse(v);return Array.isArray(a)?JSON.stringify(a.filter(x=>Number.isFinite(x)&&x>0&&x<1e9).slice(0,3)):null;},
   misi:v=>{const a=JSON.parse(v);if(!/^\d{4}-\d{1,2}-\d{1,2}$/.test(a.hari)||!Array.isArray(a.L)||a.L.length!=3)return null;return JSON.stringify({hari:a.hari,bonus:a.bonus?1:0,L:a.L.map(m=>{if(!Object.hasOwn(JENISM,m.j))throw 0;const o={j:m.j,n:ang(+m.n,1,1e6,1),p:ang(+m.p,0,1e6),h:ang(+m.h,0,35000)};if(m.ok)o.ok=1;if(m.k){if(!MOTOR.some(q=>q.id==m.k))throw 0;o.k=m.k;}return o;})});}};
 for(const m of MOTOR)SAH["cat-"+m.id]=nN(0,9);
+SAH.sesi=v=>{const d=v.length<3000?JSON.parse(v):null;return d&&d.v===1&&d.G&&typeof d.G=="object"?JSON.stringify(d):null;};SAH.kamera=dari(["stabil","sinematik"]);SAH.nama=v=>bersihN(v)||null;SAH["nama-papan"]=v=>namaP(v)||null;
+/* titipan dari alamat lama: dipakai hanya bila di sini belum pernah main */
+async function terimaTitipan(){const m=/^#bawa=([\w-]+)(?:~(.*))?$/.exec(location.hash);if(!m)return;const sisa=m[2]?"#"+m[2]:"";let isi=null;try{let baru=true;for(const p of ["nyelip-","mod-nyelip-"])for(const k of ["dompet","rekor","milik","sesi"])if(!["","0","[]"].includes(localStorage.getItem(p+k)||""))baru=false;if(baru)isi=await bacaKode(m[1]);if(isi)for(const k in isi)localStorage.setItem(k,isi[k]);}catch(e){isi=null;}
+  try{history.replaceState(null,"",location.pathname+sisa);}catch(e){}if(isi)location.reload();}
 async function buatKode(){const d={};for(const k in SAH)for(const [p,a] of [["nyelip-",""],["mod-nyelip-","m:"]]){let v=null;try{v=localStorage.getItem(p+k);}catch(e){}if(v)d[a+k]=v;}return b64k(await alir(new TextEncoder().encode(JSON.stringify({v:1,d})),new CompressionStream("deflate-raw")));}
 async function bacaKode(s){s=String(s).trim();const i=s.indexOf("#pindah=");if(i>=0)s=s.slice(i+8);s=s.replace(/\s+/g,"");if(!s||s.length>9000||!/^[\w-]+$/.test(s))throw 0;const u=await alir(b64b(s),new DecompressionStream("deflate-raw"));if(u.length>60000)throw 0;const j=JSON.parse(new TextDecoder().decode(u));if(j.v!==1||!j.d||typeof j.d!="object")throw 0;const h={};for(const k in j.d){const m=k.startsWith("m:"),n=m?k.slice(2):k;if(!Object.hasOwn(SAH,n)||typeof j.d[k]!="string")continue;let v=null;try{v=SAH[n](j.d[k]);}catch(e){}if(v!==null)h[(m?"mod-nyelip-":"nyelip-")+n]=v;}if(!Object.keys(h).length)throw 0;return h;}
-const ASAL=/github\.io$/.test(location.hostname)?location.origin+location.pathname:"https://kholiq619.github.io/nyelip-tipis/";
+const ASAL="https://nyeliptipis.pages.dev/";
 async function salin(t){try{await navigator.clipboard.writeText(t);return true;}catch(e){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();let b=false;try{b=document.execCommand("copy");}catch(x){}a.remove();return b;}}
 async function bagi(o){if(navigator.share)try{await navigator.share(o);return "bagi";}catch(e){if(e.name=="AbortError")return "batal";}return await salin((o.text?o.text+"\n":"")+(o.url||""))?"salin":"gagal";}
 const ketPindah=t=>{$("piS").textContent=t;};
@@ -2974,7 +2978,7 @@ function remBantu(dt){const m=MOTOR[pilihan];if(m.W<=1.5||G.v<3||REK.on)return;c
    12h. PAPAN SKOR ONLINE (Firestore lewat REST, masuk tanpa nama akun)
    ===================================================================== */
 const PS={id:"nyelip-tipis",key:"AIzaSyApASKCHsyMS4HJZugTCrjB2uKePB7w1To",m:"narik",w:"bulan",no:0,sibuk:null,tk:null};
-const adaPS=()=>!!PS.id&&!!PS.key&&/github\.io$|^localhost$/.test(location.hostname);
+const adaPS=()=>!!PS.id&&!!PS.key&&/^(nyeliptipis\.pages\.dev|kholiq619\.github\.io|localhost)$/.test(location.hostname);
 const akarPS=()=>`projects/${PS.id}/databases/(default)/documents`,urlPS=s=>`https://firestore.googleapis.com/v1/${akarPS()}${s}`;
 const papanB=(m,w)=>{const d=new Date();return m+"-"+(w=="bulan"?d.getUTCFullYear()+"-"+(d.getUTCMonth()+1):"semua");};
 const semuaB=()=>["narik","bebas"].flatMap(m=>["bulan","semua"].map(w=>papanB(m,w)));
@@ -2986,14 +2990,15 @@ async function masukPS(){if(PS.tk&&PS.tk.habis>Date.now()+60000)return PS.tk;con
   if(a&&a.r)try{const q=await kirimPS(`https://securetoken.googleapis.com/v1/token?key=${PS.key}`,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(a.r)});j={t:q.id_token,r:q.refresh_token,u:q.user_id,d:q.expires_in};}catch(e){if(e.kode!=400)throw e;}
   if(!j){const q=await kirimPS(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${PS.key}`,jsonPS({returnSecureToken:true}));j={t:q.idToken,r:q.refreshToken,u:q.localId,d:q.expiresIn};}
   tulisJ("nyelip-papan",{r:j.r,u:j.u});return PS.tk={t:j.t,u:j.u,habis:Date.now()+j.d*1000};}
-const KASAR=/anjing|bangsat|kontol|memek|ngentot|jancok|bajingan|goblok|fuck|nigg/i;
-const namaP=s=>{s=String(s||"").replace(/[^A-Za-z0-9 ._-]/g,"").replace(/^[^A-Za-z0-9]+/,"").trim().slice(0,16);return s.length>=2&&!KASAR.test(s.replace(/[ ._-]/g,""))?s:"";};
+const KASAR=/an[jy]i+n[gk]?|anjir|bangsat|bangke|ko?nto+l|kntl|me+me+k|mmk|(ng|ke|di)?ento+t|ngew|jan?co+k|dancok|bajingan|goblo[kg]|tolol|idiot|pepek|puki|itil|jembut|pelacur|lonte|perek|pecun|bencong|colmek|coli$|^coli|bokep|porn|s[e]xy?|fuc?k|bitch|dick|pussy|penis|vagina|nigg|hitler|nazi|slot|gacor|judi|togel/i;
+const luruskan=s=>s.replace(/[ ._-]/g,"").replace(/[013457894]/g,c=>({0:"o",1:"i",3:"e",4:"a",5:"s",7:"t",8:"b",9:"g"})[c]||c).replace(/(.)\1+/gi,"$1");
+const namaP=s=>{s=String(s||"").replace(/[^A-Za-z0-9 ._-]/g,"").replace(/^[^A-Za-z0-9]+/,"").trim().slice(0,16);return s.length>=2&&!KASAR.test(s.replace(/[ ._-]/g,""))&&!KASAR.test(luruskan(s))?s:"";};
 const namaPS=()=>namaP(baca("nyelip-nama-papan"));
 /* skor ditaruh di antrean dulu, jadi tetap terkirim nanti kalau sinyal hilang */
 function antrePS(s,m,k){if(!(s>0))return;s=min(20000000,round(s));const q=bacaJ("nyelip-papan-antre")||{};for(const w of ["bulan","semua"]){const b=papanB(m,w);if(!q[b]||q[b].s<s)q[b]={s,k};}tulisJ("nyelip-papan-antre",q);}
 const dariPS=d=>{const f=d.fields||{};return {u:String(d.name).split("/").pop(),n:namaP(f.n&&f.n.stringValue)||"Pemain",s:+(f.s&&f.s.integerValue)||0,k:f.k&&f.k.stringValue};};
 async function sendiriPS(b,a){try{return dariPS(await kirimPS(urlPS(`/papan/${b}/skor/${a.u}`)));}catch(e){if(e.kode==404)return null;throw e;}}
-async function tulisPS(a,b,o){await kirimPS(urlPS(":commit"),jsonPS({writes:[{update:{name:`${akarPS()}/papan/${b}/skor/${a.u}`,fields:{n:{stringValue:o.n},s:{integerValue:String(o.s)},k:{stringValue:o.k}}},updateTransforms:[{fieldPath:"w",setToServerValue:"REQUEST_TIME"}]}]},{Authorization:"Bearer "+a.t}));}
+async function tulisPS(a,b,o){await kirimPS(urlPS(":commit"),jsonPS({writes:[{update:{name:`${akarPS()}/papan/${b}/skor/${a.u}`,fields:{n:{stringValue:o.n},s:{integerValue:String(o.s)},k:{stringValue:o.k}}},updateTransforms:[{fieldPath:"w",setToServerValue:"REQUEST_TIME"}]}]},{Authorization:"Bearer "+a.t}));PS.segar=1;}
 function kurasPS(){if(PS.sibuk)return PS.sibuk;return PS.sibuk=(async()=>{const n=namaPS(),q=bacaJ("nyelip-papan-antre");if(!adaPS()||!n||!q||!Object.keys(q).length)return;const a=await masukPS();
   await Promise.all(Object.keys(q).map(async b=>{const v=q[b];try{const d=await sendiriPS(b,a);if(!d||d.s<v.s)await tulisPS(a,b,{n,s:v.s,k:v.k});}catch(e){if(e.kode!=400&&e.kode!=403)throw e;}
     const z=bacaJ("nyelip-papan-antre")||{};if(z[b]&&z[b].s<=v.s)delete z[b];tulisJ("nyelip-papan-antre",Object.keys(z).length?z:null);}));})().finally(()=>{PS.sibuk=null;});}
@@ -3001,17 +3006,17 @@ async function gantiNamaPS(n){const a=await masukPS();await Promise.all(semuaB()
 const ketPS=t=>{$("psS").textContent=t;};
 async function muatPS(){const no=++PS.no,b=papanB(PS.m,PS.w),L=$("psL");for(const [id,v] of [["psM",PS.m],["psW",PS.w]])for(const e of $(id).children)e.setAttribute("aria-pressed",e.dataset.id==v);L.textContent="";ketPS("Memuat skor…");
   try{let gagal=false;try{await kurasPS();}catch(e){gagal=true;}
-    const j=await kirimPS(urlPS(`/papan/${b}:runQuery`),jsonPS({structuredQuery:{from:[{collectionId:"skor"}],orderBy:[{field:{fieldPath:"s"},direction:"DESCENDING"}],limit:50}}));if(no!=PS.no)return;
+    const sb=bacaJ("nyelip-papan-simpan")||{},sg=sb[b];let j;if(sg&&!PS.segar&&Date.now()-sg.w<120000&&sg.w<=Date.now()&&Array.isArray(sg.j))j=sg.j;else{j=await kirimPS(urlPS(`/papan/${b}:runQuery`),jsonPS({structuredQuery:{from:[{collectionId:"skor"}],orderBy:[{field:{fieldPath:"s"},direction:"DESCENDING"}],limit:25}}));const z=PS.segar?{}:sb;PS.segar=0;z[b]={w:Date.now(),j};tulisJ("nyelip-papan-simpan",z);};if(no!=PS.no)return;
     const D=j.filter(x=>x.document).map(x=>dariPS(x.document)),a=bacaJ("nyelip-papan"),u=a&&a.u;let ada=false;
     D.forEach((d,i)=>{const e=document.createElement("li");for(const [c,t] of [["no",i+1],["nm",d.n],["kd",MOTOR.some(m=>m.id==d.k)?namaM(d.k):""],["sk",PS.m=="narik"?rp(d.s):fmt(d.s)]]){const s=document.createElement("span");s.className=c;s.textContent=t;e.appendChild(s);}if(d.u==u){e.className="aku";ada=true;}L.appendChild(e);});
-    if(!D.length)ketPS("Belum ada skor. Jadilah yang pertama!");else if(gagal)ketPS("Skormu belum terkirim. Nanti dicoba lagi otomatis.");else if(u&&!ada){const d=await sendiriPS(b,{u});if(no!=PS.no)return;ketPS(d?`Skor terbaikmu ${PS.m=="narik"?rp(d.s):fmt(d.s)}, belum masuk 50 besar.`:"");}else ketPS("");
+    if(!D.length)ketPS("Belum ada skor. Jadilah yang pertama!");else if(gagal)ketPS("Skormu belum terkirim. Nanti dicoba lagi otomatis.");else if(u&&!ada){const d=await sendiriPS(b,{u});if(no!=PS.no)return;ketPS(d?`Skor terbaikmu ${PS.m=="narik"?rp(d.s):fmt(d.s)}, belum masuk 25 besar.`:"");}else ketPS("");
   }catch(e){if(no==PS.no)ketPS("Papan skor belum bisa dibuka. Cek internet, lalu coba lagi.");}}
 let balikPS=null;
 function bukaPS(b){$("papanL").hidden=!b;if(b){balikPS=document.activeElement;$("psN").value=namaPS()||namaP(baca("nyelip-nama"));$("psMod").hidden=!MOD;muatPS();$("psT").focus({preventScroll:true});}else if(balikPS)balikPS.focus({preventScroll:true});}
 $("psT").onclick=()=>{S.klik();bukaPS(false);};
 for(const [id,k] of [["psM","m"],["psW","w"]])$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;S.klik();PS[k]=b.dataset.id;muatPS();};
 $("psF").onsubmit=async e=>{e.preventDefault();S.klik();const n=namaP($("psN").value);if(!n){ketPS("Pakai 2 sampai 16 huruf atau angka, dan yang sopan ya.");return;}$("psN").value=n;$("psN").blur();const baru=namaPS()!=n;simpan("nyelip-nama-papan",n);tulisTombolPS();ketPS("Menyimpan…");try{if(baru&&bacaJ("nyelip-papan"))await gantiNamaPS(n);await muatPS();if(!$("psS").textContent)ketPS("Nama tersimpan. Skor terbaikmu terkirim otomatis tiap selesai main.");}catch(x){ketPS("Belum tersimpan di server. Cek internet, lalu coba lagi.");}};
-$("psH").onclick=async()=>{S.klik();if(!confirm("Hapus nama dan skormu dari papan skor?"))return;ketPS("Menghapus…");try{const q=bacaJ("nyelip-papan");if(q){const a=await masukPS();await Promise.all(semuaB().map(b=>kirimPS(urlPS(`/papan/${b}/skor/${a.u}`),{method:"DELETE",headers:{Authorization:"Bearer "+a.t}})));}simpan("nyelip-nama-papan","");tulisJ("nyelip-papan-antre",null);$("psN").value="";tulisTombolPS();await muatPS();ketPS("Skormu sudah dihapus.");}catch(e){ketPS("Belum terhapus. Cek internet, lalu coba lagi.");}};
+$("psH").onclick=async()=>{S.klik();if(!confirm("Hapus nama dan skormu dari papan skor?"))return;ketPS("Menghapus…");try{const q=bacaJ("nyelip-papan");if(q){const a=await masukPS();await Promise.all(semuaB().map(b=>kirimPS(urlPS(`/papan/${b}/skor/${a.u}`),{method:"DELETE",headers:{Authorization:"Bearer "+a.t}})));}simpan("nyelip-nama-papan","");PS.segar=1;tulisJ("nyelip-papan-antre",null);$("psN").value="";tulisTombolPS();await muatPS();ketPS("Skormu sudah dihapus.");}catch(e){ketPS("Belum terhapus. Cek internet, lalu coba lagi.");}};
 function tulisTombolPS(){for(const b of document.querySelectorAll(".tombolP"))b.textContent=namaPS()?"Papan skor":"Masuk papan skor";}
 for(const b of document.querySelectorAll(".tombolP"))b.onclick=()=>{S.klik();if(HASIL)PS.m=HASIL.m;bukaPS(true);};
 $("bukaPapan").onclick=()=>{S.klik();PS.m=SET.narik?"narik":"bebas";bukaPS(true);};
@@ -3038,7 +3043,7 @@ $("titik").onchange=e=>{titikPilih=+e.target.value;simpan("nyelip-titik",titikPi
 $("mini").addEventListener("click",()=>bukaPeta(true));
 pilihKota(PETA[baca("nyelip-kota")]?baca("nyelip-kota"):"jakarta");
 window.NYELIP={setKam,get camYaw(){return camYaw;},PS,antrePS,kurasPS,SES,simpanSesi,lanjutkan,bacaSesi,buatKode,bacaKode,mulaiKejadian,akhiriKejadian,KEJ,KRT,hasilTantangan,MOD,PROF,PROFK,jawabTawar,warga2,ambil,jalanWarga,MISI,TUT,punya,HARGAK,milik:()=>MILIK,isiDompet:n=>isiDompet(n),dompet:()=>dompet,naik:()=>naik(),turun:()=>turun(),VO,VOKAL,omong,sebut,pop:(...a)=>pop(...a),tabrak:(...a)=>tabrak(...a),kunciV,ORDER,UCAP,MOTOR,TOKOH,pilihKendaraan,pilihTokoh,pilihCat,bukaGarasi,GAR,getT:()=>T,SIN,LG,TJN,PB,setTujuan,hapusTujuan,daftarTempat,langkahLangit,setLangit:setSuasana,A,BF,LP,S,SN,mesin:(...a)=>mesin(...a),SUARA,audioMulai:()=>audioMulai(),N,EF,setEfek,semuaEfek,mulaiRekam,REK,langkahRekam,setTingkat,get tk(){return tk;},get fps(){return fps;},RT,SET,UP,setSuasana,setHelm,hitungRute,kejadian,PETA,IV,IW,camera,scene,sky,duniaG,get RC(){return RC;},papanLM,muatSekitar,bukaPeta,get KD(){return KD;},set titik(v){titikPilih=v;},G,tombol,aktif,langkah,visual,medan,M,pilihKota,gambarMini,STOK,get kota(){return K0;},gambar,hud,mulai,setMutu,renderer,kunci:b=>kunci=b};
-bacaTantangan();tulisLanjut();if(location.hash.startsWith("#pindah=")){const h=location.hash.slice(8);bukaPindah(true);periksaKode(h);}
+terimaTitipan();bacaTantangan();tulisLanjut();if(location.hash.startsWith("#pindah=")){const h=location.hash.slice(8);bukaPindah(true);periksaKode(h);}
 requestAnimationFrame(loop);
 {const ambilB=(u,f,n=0)=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json();}).then(f).catch(()=>{if(n<5)setTimeout(()=>ambilB(u,f,n+1),3000*(n+1));});
 const susul=()=>{if($("menu").hidden&&!$("muat").hidden)return setTimeout(susul,300);ambilB("aset/suara.4f0d572d.json",o=>{Object.assign(SUARA,o);delete SUARA.tunggu;if(A.ctx)muatSuara();}).then(()=>ambilB("aset/vokal.d28e732d.json",o=>Object.assign(VOKAL,o))).then(()=>{if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});});};setTimeout(susul,300);}
