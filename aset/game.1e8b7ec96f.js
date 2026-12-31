@@ -2074,10 +2074,13 @@ function senggol(nx,nz,d,c){G.x+=nx*d;G.z+=nz*d;if(G.v>2)G.v*=.8;G.goyang=max(G.
 
 let tSegar=0;
 /* laju otomatis tanpa gas: 25 km/jam (sepeda & delman mengikuti kemampuannya) */
+/* vo laju otomatis km/jam, st kecepatan setir, r radius putar terkecil m, al gaya samping terkuat, gs laju geser jalur m/dtk, rm rem, ay percepatan putar, as jarak pusat ke sumbu belakang */
+const RASA={skuter:{vo:27,rm:13.5},bebek:{vo:29,rm:14},matic:{vo:29,rm:14},sport:{vo:31,rm:16},listrik:{vo:22,rm:11},sepeda:{vo:16,rm:9},
+ bajaj:{vo:24,st:4.4,r:3.9,al:7.5,gs:3.7,rm:11,ay:7,as:.7},mobil:{vo:29,st:3.8,r:5.2,al:7.5,gs:3.3,rm:13,ay:5,as:1.25},angkot:{vo:25,st:3.5,r:5.2,al:6.6,gs:3.1,rm:11.5,ay:4.5,as:1.1},truk:{vo:22,st:2.5,r:7.4,al:5,gs:2.3,rm:9,ay:2.8,as:1.9},bus:{vo:21,st:2.1,r:9,al:4.4,gs:2,rm:8.5,ay:2.1,as:2.9},delman:{vo:13,st:2.4,r:5,al:3.5,gs:1.5,rm:7,ay:2.6,as:1.1}};
 function langkah(dt){
-  G.waktu+=dt;const main=G.mode=="main",Mt=MOTOR[pilihan],EK=tepiP();LBR=main&&lebarP();const VO=min(25,Mt.max*.62)/3.6;G.tKlak-=dt;G.tGesek-=dt;
+  G.waktu+=dt;const main=G.mode=="main",Mt=MOTOR[pilihan],EK=tepiP();LBR=main&&lebarP();const RS=RASA[Mt.id],VO=RS.vo/3.6*(RS.r&&G.bebas&&tombol.kiri!=tombol.kanan?.76:1);G.tKlak-=dt;G.tGesek-=dt;
   if(main){
-    const vmax=(Mt.max+(sulit()*22+UP.mesin*6)*Mt.max/122)/3.6,lincah=Mt.lincah*(1+UP.ban*.05);G.rem=!!tombol.rem;let a;if(tombol.rem)a=-(15+UP.rem*2.5)*(hujan.visible?.82+UP.ban*.05:1);else if(tombol.gas)a=Mt.acc*(1+UP.mesin*.08)*max(0,1-Math.pow(G.v/vmax,1.7))+.05;else a=G.v>VO?-min(2.2+G.v*.05,(G.v-VO)*3):(VO-G.v)*1.4;G.v=clamp(G.v+a*dt,0,vmax*1.02);
+    const vmax=(Mt.max+(sulit()*22+UP.mesin*6)*Mt.max/122)/3.6,lincah=Mt.lincah*(1+UP.ban*.05);G.rem=!!tombol.rem;let a;if(tombol.rem)a=-(RS.rm+UP.rem*1.8)*(hujan.visible?.82+UP.ban*.05:1);else if(tombol.gas)a=Mt.acc*(1+UP.mesin*.08)*max(0,1-Math.pow(G.v/vmax,1.7))+.05;else a=G.v>VO?-min(2.2+G.v*.05,(G.v-VO)*3):min((VO-G.v)*1.4,Mt.acc*.75);G.v=clamp(G.v+a*dt,0,vmax*1.02);
     // --- kemudi: ikuti jalan; di simpang / mulut gang bebas berbelok
     medan(G.x,G.z);const inp=tombol.kiri-tombol.kanan;let ry=G.yaw,bs=-1e9,mulut=false,E=null;
     const uji=(y,v,e)=>{for(const q of [y,y+PI]){const d=wrap(q-G.yaw),s=min(v,1.4)-1.5*abs(d);if(s>bs){bs=s;ry=G.yaw+d;E=e;}}};
@@ -2087,15 +2090,15 @@ function langkah(dt){
     const licin=G.licin>0;G.licin-=dt;const y0=G.yaw;let off;
     // arah acuan jalan dikejar halus (tidak meloncat saat berpindah ruas di simpang)
     if(G.ryS===undefined||abs(wrap(ry-G.ryS))>1.25||!G.v)G.ryS=ry;const r0=G.ryS;G.ryS=wrap(r0+clamp(wrap(ry-r0),-1.7*dt,1.7*dt));off=wrap(G.yaw-G.ryS);G.lk=damp(G.lk||0,clamp(wrap(G.ryS-r0)/dt,-1.1,1.1),9,dt);
-    G.setir=damp(G.setir||0,inp,inp?5.5:7.5,dt);const lepasB=G.bebas&&inp;G.mb=damp(G.mb||0,lepasB?1:0,lepasB?9:6,dt);
-    let q_=G.setir*min(.5,4.9*lincah/max(G.v,1));if(!inp&&E){const q=M.kand.find(k=>k.e===E);if(q){const s=cos(q.yaw-ry)>0?1:-1;if(E.gang)q_+=clamp(-q.la*.2,-.28,.28)*s;else{const m=E.j.hw-.88-EK;if(abs(q.la)>m&&!mulut)q_+=clamp((m-abs(q.la))*Math.sign(q.la)*.22,-.12,.12)*s;}}} // gang: ke tengah; jalan: menjauhi trotoar
+    G.setir=damp(G.setir||0,inp,RS.st?RS.st*(inp?1:1.5):inp?5.5:7.5,dt);const lepasB=G.bebas&&inp;G.mb=damp(G.mb||0,lepasB?1:0,lepasB?9:6,dt);
+    let q_=G.setir*min(RS.r?.4:.5,(RS.gs?RS.gs*(1+UP.ban*.05):4.9*lincah)/max(G.v,1));if(!inp&&E){const q=M.kand.find(k=>k.e===E);if(q){const s=cos(q.yaw-ry)>0?1:-1;if(E.gang)q_+=clamp(-q.la*.2,-.28,.28)*s;else{const m=E.j.hw-.88-EK;if(abs(q.la)>m&&!mulut)q_+=clamp((m-abs(q.la))*Math.sign(q.la)*.22,-.12,.12)*s;}}} // gang: ke tengah; jalan: menjauhi trotoar
     if(inp&&E&&!E.gang&&!mulut){const q=M.kand.find(k=>k.e===E);if(q&&q_*q.la*(cos(q.yaw-ry)>0?1:-1)>0)q_*=clamp((E.j.hw-.13-EK-abs(q.la))/1.6,0,1);} // tombol ditahan di tepi: menyusur trotoar, bukan menabraknya
-    const wI=G.lk+clamp((q_-off)*(licin?2.6:4.4),-1.6,1.6)*min(1,G.v/2);let wB=0;
-    if(lepasB){G.sudut=(G.sudut||0)+G.w*dt;wB=G.setir*clamp(2.05-G.v*.034,.9,1.9)*(licin?.7:1)*lincah*min(1,G.v/2.5);
-      if(M.simpul&&abs(G.sudut)>.6)for(const q of M.simpul.inc){const d=wrap(q.yaw-G.yaw)*inp;if(d>-.15&&d<.42){wB=inp*clamp(d*4.2,-1,1.6);break;}}}else G.sudut=0;
-    const wT=lerp(wI,wB,G.mb),wN=damp(G.w||0,wT,licin?8:14,dt),am=(licin?9:13)*dt;G.w=(G.w||0)+clamp(wN-(G.w||0),-am,am);G.yaw+=G.w*dt;
+    const wR=RS.r?min(G.v/RS.r,RS.al*(1+UP.ban*.05)*(licin?.7:1)/max(G.v,1)):0,wI=G.lk+clamp((q_-off)*(licin?2.6:RS.st?min(4.4,RS.st*1.15):4.4),RS.r?-wR:-1.6,RS.r?wR:1.6)*min(1,G.v/2);let wB=0;
+    if(lepasB){G.sudut=(G.sudut||0)+G.w*dt;wB=RS.r?G.setir*wR:G.setir*clamp(2.05-G.v*.034,.9,1.9)*(licin?.7:1)*lincah*min(1,G.v/2.5);
+      if(M.simpul&&abs(G.sudut)>.6)for(const q of M.simpul.inc){const d=wrap(q.yaw-G.yaw)*inp;if(d>-.15&&d<.42){wB=inp*(RS.r?clamp(d*2.6,-wR,wR):clamp(d*4.2,-1,1.6));break;}}}else G.sudut=0;
+    const wT=lerp(wI,wB,G.mb),wN=damp(G.w||0,wT,licin?8:14,dt),am=(RS.ay||(licin?9:13))*dt;G.w=(G.w||0)+clamp(wN-(G.w||0),-am,am);G.yaw+=G.w*dt;
     G.dyaw=wrap(G.yaw-y0)/dt;G.yaw=wrap(G.yaw);G.off=off;G.ry=ry;
-    G.x-=sin(G.yaw)*G.v*dt;G.z-=cos(G.yaw)*G.v*dt;
+    G.x-=sin(G.yaw)*G.v*dt;G.z-=cos(G.yaw)*G.v*dt;if(RS.as){const q=RS.as*G.w*dt*min(1,G.v/2);G.x-=cos(G.yaw)*q;G.z+=sin(G.yaw)*q;} // berputar di sumbu belakang: hidung masuk dulu, buntut menyusul
     // --- tepi jalan, median & dinding
     let d=medan(G.x,G.z),dor=0;const eMed=M.e;if(d<EK){const h=.12,gx=(medan(G.x+h,G.z)-d)/h,gz=(medan(G.x,G.z+h)-d)/h,l=Math.hypot(gx,gz)||1,nx=gx/l,nz=gz/l,tusuk=G.v*(sin(G.yaw)*nx+cos(G.yaw)*nz);{const q=min(EK-d,Mt.r2?9:.06+G.v*dt);G.x+=nx*q;G.z+=nz*q;}
       if(tusuk>(eMed&&eMed.gang?10.5:8.5)){tabrak(null,-(cos(G.yaw)*nx-sin(G.yaw)*nz)>0?1:-1);}
@@ -2118,10 +2121,10 @@ function langkah(dt){
   if(G.mode=="main"){const LK_=lingkaranP(),PJ=Mt.L/2+2,fx=-sin(G.yaw),fz=-cos(G.yaw);for(const c of aktif){const dx=c.x-G.x,dz=c.z-G.z;if(dx*dx+dz*dz>240){c.dekat=false;c.gap=9;continue;}
       const cs=cos(c.yaw),sn=sin(c.yaw);let g=9,bx=0,bz=0;for(const q of LK_.p){const px=G.x+fx*q-c.x,pz=G.z+fz*q-c.z,lx=px*cs-pz*sn,lz=px*sn+pz*cs,ex=max(abs(lx)-c.W/2,0),ez=max(abs(lz)-c.L/2,0);let h=Math.hypot(ex,ez),nx=Math.sign(lx)*ex,nz=Math.sign(lz)*ez;if(h<1e-4){const a=c.W/2-abs(lx),b=c.L/2-abs(lz);if(a<b){h=-a;nx=Math.sign(lx);nz=0;}else{h=-b;nx=0;nz=Math.sign(lz);}}else{nx/=h;nz/=h;}if(h-LK_.r<g){g=h-LK_.r;bx=nx*cs+nz*sn;bz=-nx*sn+nz*cs;}}
       if(g<-.04&&G.v<2.2){c.v=0;c.hx+=bx*(g-.02);c.hz+=bz*(g-.02);c.x+=bx*(g-.02);c.z+=bz*(g-.02);c.gap=9;continue;}   // pemain diam: NPC yang mengalah
-      if(g<-.04){const rvx=fx*G.v+sin(c.yaw)*c.v,rvz=fz*G.v+cos(c.yaw)*c.v,tm=-(rvx*bx+rvz*bz);if(tm>(Mt.W>1.5?9:6.2)){tabrak(c,(bx*cos(G.yaw)-bz*sin(G.yaw))>0?-1:1);break;}senggol(bx,bz,-g+.02,c);c.gap=9;c.kena=1.5;continue;}
+      if(g<-.04){const rvx=fx*G.v+sin(c.yaw)*c.v,rvz=fz*G.v+cos(c.yaw)*c.v,tm=-(rvx*bx+rvz*bz);if(tm>(Mt.W>1.2?9:6.2)){tabrak(c,(bx*cos(G.yaw)-bz*sin(G.yaw))>0?-1:1);break;}senggol(bx,bz,-g+.02,c);c.gap=9;c.kena=1.5;continue;}
       const dp=dx*fx+dz*fz;if(dp>0){if(dp<14+Mt.L/2)c.dekat=true;}if(c.dekat&&abs(dp)<c.L/2+PJ)c.gap=min(c.gap,g);if(c.dekat&&dp<-Mt.L/2-.1){c.dekat=false;if(c.gap<1.5&&G.v*3.6>min(60,Mt.max*.55)){const tipis=c.gap<.4,poin=tipis?150:100,dapat=poin*G.multi;G.skor+=dapat;G.multi=min(10,G.multi+1);G.tCombo=COMBO;G.nm++;G.cb=max(G.cb,G.multi);kejadian.nyelip(G.multi,tipis);pop(`+${fmt(dapat)} ${tipis?"NYELIP SETIPIS TISU!":"NYELIP TIPIS!"} (x${G.multi} COMBO)`,tipis?"gila":"");S.whoosh(clamp(dx*cos(G.yaw)-dz*sin(G.yaw),-1,1),G.multi);G.goyang=max(G.goyang,.12);}c.gap=9;}}
     // gerobak di gang
-    const cx=floor(G.x/SEL),cz=floor(G.z/SEL);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const l=K0.ganjal.get((cx+i+9000)*20000+cz+j+9000);if(l)for(const [x,z,r] of l){const dx=G.x-x,dz=G.z-z,d=Math.hypot(dx,dz)||1,t=r+(Mt.r2?.3:Mt.W/2)-d;if(t>0&&G.mode=="main"){const tm=-(fx*dx+fz*dz)/d*G.v;if(tm>(Mt.W>1.5?9.5:7))tabrak(null,1);else senggol(dx/d,dz/d,t,null);}}}
+    const cx=floor(G.x/SEL),cz=floor(G.z/SEL);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const l=K0.ganjal.get((cx+i+9000)*20000+cz+j+9000);if(l)for(const [x,z,r] of l){const dx=G.x-x,dz=G.z-z,d=Math.hypot(dx,dz)||1,t=r+(Mt.r2?.3:Mt.W/2)-d;if(t>0&&G.mode=="main"){const tm=-(fx*dx+fz*dz)/d*G.v;if(tm>(Mt.W>1.2?9.5:7))tabrak(null,1);else senggol(dx/d,dz/d,t,null);}}}
     for(const o of K0.efek){const dx=G.x-o.x,dz=G.z-o.z;if(o.t>0){o.t-=dt;continue;}if(dx*dx+dz*dz>9)continue;const al=abs(dx*sin(o.yaw)+dz*cos(o.yaw)),la=abs(dx*cos(o.yaw)-dz*sin(o.yaw));
       if(o.j=="poldur"&&al<.45){o.t=1.5;const k=clamp(G.v/22,.2,1);G.vy=1.1+k*2.2;G.goyang=max(G.goyang,.2+k*.5);S.guncang();if(G.v>10){G.v*=.86;kejadian.poldur();pop("POLISI TIDUR!","info");}}
       else if(o.j=="air"&&al<1.4&&la<1.1&&G.v>5){o.t=1.5;G.licin=.55;G.goyang=max(G.goyang,.2);S.cipratan();for(let i=0;i<52;i++){const s=i%2?1:-1;sembur(s*.12,.1,R(-.7,.8),s*R(1,4.6),R(1.2,4.4),R(-1,3),R(.35,.8),R(.05,.12),R(.1,.3),.85,.72,.62,.6,9);}}}}
@@ -2705,7 +2708,7 @@ Object.assign(SUARAO,{"Semen 20 sak":"pt","Kasur sama lemari":"wm","Galon dan el
 KOM.unshift([/^NGETEM/,"Ngetem dulu, cari penumpang!",20],[/^PENUH/,"Penuh! Gas!",4],[/^TEPAT WAKTU/,"Tepat waktu!",4],[/^TELAT/,"Telat dari jadwal!",4],[/^BARANG JATUH/,"Barang jatuh!",3],[/^MUATAN UTUH/,"Muatan utuh! Mantap!",3],[/^MASIH PANAS/,"Masih panas! Mantap!",3]);
 Object.assign(N,{pr:"ojek",isi:0,ng:null,tw:null,m:1,mT:0,mU:1,sisa:0,v0:0,y0:0,tK:0});
 
-const waktuJ=(m,w=1.1)=>m/laju()*clamp(80/MOTOR[pilihan].max,lebarP()?1.6:1.12,2.5)*w+12+N.lampu*9;
+const waktuJ=(m,w=1.1)=>m/laju()*clamp(80/MOTOR[pilihan].max,lebarP()?1.6:1.12,2.5)*w*(MOTOR[pilihan].id=="truk"?1.15:1)+12+N.lampu*9;
 /* orang yang menunggu di pinggir jalan, berjajar */
 function jajarTamu(n){sembunyiTamu();const y=N.T.yaw,d=N.T.e.kotaan===false?.03:.2;TAMU.forEach((g,i)=>{const k=(i-1.5)*.85;g.position.set(N.T.ox-sin(y)*k,d,N.T.oz-cos(y)*k);g.rotation.y=y-PI/2;g.visible=i<n;});N.iT=0;}
 const orangAcak=()=>pick(ORDER.slice(0,7)),suruh=(t,p)=>{const o=N.o;if(p)N.o=orangAcak();ucap(t);if(o)N.o=o;};
@@ -2972,7 +2975,7 @@ $("pmN").onclick=()=>{PAMIT=false;last=performance.now();$("pamit").hidden=true;
 addEventListener("keydown",e=>{for(const [id,f] of [["keluarL",bukaKeluar],["pindahL",bukaPindah]])if(!$(id).hidden){if(e.key=="Escape"){f(false);e.stopPropagation();}else if(e.target.tagName=="TEXTAREA")e.stopPropagation();else if((e.key=="Enter"||e.key==" ")&&e.target.tagName!="BUTTON"){e.preventDefault();e.stopPropagation();}return;}},true);
 
 /* ----- rem bantu untuk mobil, angkot, bus, truk: menahan laju saat hampir menyeruduk kendaraan di depan ----- */
-function remBantu(dt){const m=MOTOR[pilihan];if(m.W<=1.5||G.v<3||REK.on)return;const fx=-sin(G.yaw),fz=-cos(G.yaw);let a=0;for(const c of aktif){const dx=c.x-G.x,dz=c.z-G.z,f=dx*fx+dz*fz;if(f<0||f>46)continue;const s=abs(dx*fz-dz*fx);if(s>(c.W+m.W)/2-.12)continue;const g=f-(c.L+m.L)/2-1.4,cv=c.v*cos(wrap(c.yaw-G.yaw)),d=G.v-cv;if(d<=0)continue;a=max(a,g<.3?14:d*d/(2*g));}if(a>4.5)G.v=max(0,G.v-min(14,a*1.15)*dt);}
+function remBantu(dt){const m=MOTOR[pilihan];if(m.W<=1.2||m.id=="delman"||G.v<3||REK.on)return;const fx=-sin(G.yaw),fz=-cos(G.yaw);let a=0;for(const c of aktif){const dx=c.x-G.x,dz=c.z-G.z,f=dx*fx+dz*fz;if(f<0||f>46)continue;const s=abs(dx*fz-dz*fx);if(s>(c.W+m.W)/2-.12)continue;const g=f-(c.L+m.L)/2-1.4,cv=c.v*cos(wrap(c.yaw-G.yaw)),d=G.v-cv;if(d<=0)continue;a=max(a,g<.3?14:d*d/(2*g));}const r=RASA[m.id].rm;if(a>r*.33)G.v=max(0,G.v-min(r,a*1.15)*dt);}
 {const a=langkah;langkah=function(dt){if(G.mode=="main"&&!G.jeda)remBantu(dt);a(dt);};}
 /* =====================================================================
    12h. PAPAN SKOR ONLINE (Firestore lewat REST, masuk tanpa nama akun)
@@ -3042,7 +3045,7 @@ titikPilih=max(0,+baca("nyelip-titik")||0);
 $("titik").onchange=e=>{titikPilih=+e.target.value;simpan("nyelip-titik",titikPilih);e.target.blur();pilihKota("kabupaten",true);};
 $("mini").addEventListener("click",()=>bukaPeta(true));
 pilihKota(PETA[baca("nyelip-kota")]?baca("nyelip-kota"):"jakarta");
-window.NYELIP={setKam,get camYaw(){return camYaw;},PS,antrePS,kurasPS,SES,simpanSesi,lanjutkan,bacaSesi,buatKode,bacaKode,mulaiKejadian,akhiriKejadian,KEJ,KRT,hasilTantangan,MOD,PROF,PROFK,jawabTawar,warga2,ambil,jalanWarga,MISI,TUT,punya,HARGAK,milik:()=>MILIK,isiDompet:n=>isiDompet(n),dompet:()=>dompet,naik:()=>naik(),turun:()=>turun(),VO,VOKAL,omong,sebut,pop:(...a)=>pop(...a),tabrak:(...a)=>tabrak(...a),kunciV,ORDER,UCAP,MOTOR,TOKOH,pilihKendaraan,pilihTokoh,pilihCat,bukaGarasi,GAR,getT:()=>T,SIN,LG,TJN,PB,setTujuan,hapusTujuan,daftarTempat,langkahLangit,setLangit:setSuasana,A,BF,LP,S,SN,mesin:(...a)=>mesin(...a),SUARA,audioMulai:()=>audioMulai(),N,EF,setEfek,semuaEfek,mulaiRekam,REK,langkahRekam,setTingkat,get tk(){return tk;},get fps(){return fps;},RT,SET,UP,setSuasana,setHelm,hitungRute,kejadian,PETA,IV,IW,camera,scene,sky,duniaG,get RC(){return RC;},papanLM,muatSekitar,bukaPeta,get KD(){return KD;},set titik(v){titikPilih=v;},G,tombol,aktif,langkah,visual,medan,M,pilihKota,gambarMini,STOK,get kota(){return K0;},gambar,hud,mulai,setMutu,renderer,kunci:b=>kunci=b};
+window.NYELIP={RASA,setKam,get camYaw(){return camYaw;},PS,antrePS,kurasPS,SES,simpanSesi,lanjutkan,bacaSesi,buatKode,bacaKode,mulaiKejadian,akhiriKejadian,KEJ,KRT,hasilTantangan,MOD,PROF,PROFK,jawabTawar,warga2,ambil,jalanWarga,MISI,TUT,punya,HARGAK,milik:()=>MILIK,isiDompet:n=>isiDompet(n),dompet:()=>dompet,naik:()=>naik(),turun:()=>turun(),VO,VOKAL,omong,sebut,pop:(...a)=>pop(...a),tabrak:(...a)=>tabrak(...a),kunciV,ORDER,UCAP,MOTOR,TOKOH,pilihKendaraan,pilihTokoh,pilihCat,bukaGarasi,GAR,getT:()=>T,SIN,LG,TJN,PB,setTujuan,hapusTujuan,daftarTempat,langkahLangit,setLangit:setSuasana,A,BF,LP,S,SN,mesin:(...a)=>mesin(...a),SUARA,audioMulai:()=>audioMulai(),N,EF,setEfek,semuaEfek,mulaiRekam,REK,langkahRekam,setTingkat,get tk(){return tk;},get fps(){return fps;},RT,SET,UP,setSuasana,setHelm,hitungRute,kejadian,PETA,IV,IW,camera,scene,sky,duniaG,get RC(){return RC;},papanLM,muatSekitar,bukaPeta,get KD(){return KD;},set titik(v){titikPilih=v;},G,tombol,aktif,langkah,visual,medan,M,pilihKota,gambarMini,STOK,get kota(){return K0;},gambar,hud,mulai,setMutu,renderer,kunci:b=>kunci=b};
 terimaTitipan();bacaTantangan();tulisLanjut();if(location.hash.startsWith("#pindah=")){const h=location.hash.slice(8);bukaPindah(true);periksaKode(h);}
 requestAnimationFrame(loop);
 {const ambilB=(u,f,n=0)=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json();}).then(f).catch(()=>{if(n<5)setTimeout(()=>ambilB(u,f,n+1),3000*(n+1));});
