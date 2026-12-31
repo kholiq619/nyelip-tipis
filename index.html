@@ -170,6 +170,22 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 /* padat di HP */@media(max-width:480px) and (min-height:461px){#menu .keys{display:none!important}#menu .baris:has(#pilihSuasana)>span{display:none}#menu #pilihSuasana{max-width:100%!important;gap:5px}#menu #pilihSuasana button{padding:5px 9px;font-size:15px;min-height:40px}#menu .aksi{flex-wrap:nowrap;gap:8px}#menu .gas{font-size:26px!important;padding:10px 18px 12px!important}#menu .sek{padding:7px 9px;font-size:15px}#menu h1{font-size:46px!important}}
 /* kartu bisa digeser jari; layar menu yang panjang juga */
 #gKartu,#gKartu *{touch-action:pan-x}#gKartu{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;cursor:grab}#gKartu.tarik{cursor:grabbing}#gKartu.tarik .kg{pointer-events:none}.kg img{-webkit-user-drag:none;pointer-events:none}
+</style>
+<style>.kg.kunci img{filter:grayscale(.85) brightness(.8)}.kg.kunci small{color:#ffd21f;font-weight:800;display:flex;align-items:center;gap:4px}.kg svg{width:12px;height:12px;flex:none}@media (max-height:480px){.kg.kunci small{display:flex}}
+#gUang{font-size:18px;font-weight:800;color:#ffd21f;margin-left:auto}#gBaris #gKembali{min-height:44px;padding:6px 14px}#gBaris #gUang~.gas{margin-left:0}#gSelesai[disabled]{filter:grayscale(1);opacity:.65;cursor:default}
+#bukaMisi{display:flex;align-items:center;gap:10px;padding:7px 14px;min-height:44px}#bukaMisi .ti{display:flex;gap:5px}#bukaMisi .ti i{width:13px;height:13px;border-radius:50%;border:2px solid #fff9}#bukaMisi .ti i.ya{background:var(--kuning);border-color:var(--kuning)}
+#daftarMisi,.miR{display:grid;width:min(560px,100%)}.mi{padding:11px 0;border-top:1px solid #fff3;display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:baseline;font-size:21px;line-height:1.15;text-align:left}.mi b{color:var(--kuning);white-space:nowrap}.mi u{grid-column:1/-1;height:8px;border-radius:4px;text-decoration:none;background:linear-gradient(90deg,var(--kuning) var(--v),#0007 var(--v))}.mi.ok span{opacity:.7;text-decoration:line-through}.mi small{font-size:16px;opacity:.85}
+.miR .mi{padding:4px 0;border:0;font-size:17px}.miR .mi u{height:5px}
+#oUang{color:var(--kuning);margin:0}
+#kabar{position:absolute;left:50%;bottom:calc(31% + var(--sb));transform:translate(-50%,10px);background:var(--kuning);color:var(--hitam);text-shadow:none;border-radius:8px;padding:8px 18px;font:italic 900 24px/1.05 "Barlow Condensed",sans-serif;text-align:center;opacity:0;transition:opacity .2s,transform .2s;max-width:80vw}#kabar.on{opacity:1;transform:translate(-50%,0)}#kabar small{display:block;font:700 16px/1.1 "Barlow Condensed",sans-serif}
+#tutor{position:absolute;left:50%;top:calc(176px + var(--st));transform:translateX(-50%);width:min(430px,92vw);background:#17120ff0;border:3px solid var(--kuning);border-radius:12px;padding:11px 14px 9px;text-shadow:none;pointer-events:auto;text-align:left}#tutor[hidden]{display:none}
+#tuT{font:800 21px/1.12 "Barlow Condensed",sans-serif}#tuK{font-size:16px;color:var(--kuning);margin-top:3px}#tuB{height:6px;border-radius:3px;background:#fff3;margin:8px 0 2px;overflow:hidden}#tuB i{display:block;height:100%;width:0;background:var(--kuning)}#tuL{font-size:16px;text-decoration:underline;text-underline-offset:3px;opacity:.85;min-height:36px;padding:4px 0}
+#hud.tutor #pop{top:46%}#touch button.kedip{animation:kedip .8s infinite alternate}@keyframes kedip{to{background:var(--kuning);color:var(--hitam);border-color:#fff}}
+@media(max-height:460px){#tutor{top:auto;bottom:calc(8px + var(--sb));width:min(360px,44vw);padding:7px 11px 5px}#tuT{font-size:18px}#tuK{font-size:14px}#tuB{margin:5px 0 0}#kabar{bottom:auto;top:44%}#hud.tutor #pop{top:36%}}
+@media(max-width:480px) and (min-height:461px){#tutor{top:calc(200px + var(--st))}}
+#misi{background:#17120ff7;z-index:25}#kabar{width:max-content}#hud.tutor #ucap{top:52%}#gBaris .gas{font-size:21px!important;padding:9px 20px 10px!important}
+@media(max-width:480px) and (min-height:461px){#tutor{top:calc(212px + var(--st))}}
+@media(max-height:460px){.miR{display:none}.mi{padding:5px 0;font-size:18px}.mi small{display:none}.mi u{height:5px}#misi .aksi{margin-top:4px}#gUang{font-size:16px}#gBaris{gap:8px;flex-wrap:nowrap}#gBaris .pilih{flex-wrap:nowrap}#gWarna button{width:30px;height:30px}#hud.tutor #ucap{top:42%}}
 #muat{justify-items:center;gap:14px}#muat img{border-radius:22px}#muat small{font:600 20px "Barlow Condensed",sans-serif}#mJalur{width:min(260px,64vw);height:12px;border-radius:6px;background:#0005;overflow:hidden}#mBar{display:block;height:100%;width:0;background:#ffc91f;transition:width .2s}#mUlang{margin-top:12px;padding:10px 24px;background:#ffc91f;color:#17120f;border-radius:8px}
 </style>
 </head>
@@ -184,6 +200,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div id="kartu" hidden><div class="ikon"><svg id="arahI" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg></div><div><div id="arahT"></div><div id="kNama"></div><div id="kSifat"></div><span id="mood" role="img">★★★★★</span></div></div>
   <div id="ucap" aria-live="polite"></div>
   <div id="pop"></div>
+  <div id="kabar" aria-live="polite"></div>
+  <div id="tutor" hidden><div id="tuT"></div><div id="tuK"></div><div id="tuB"><i id="tuI"></i></div><button id="tuL">Lewati panduan</button></div>
   <div id="tools">
     <button data-helm aria-label="Kamera helm" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 16v-3a8 8 0 0 1 16 0v3l-2 4H7zM11 11h9v4h-7z"/></svg></button>
     <button id="bSuara" aria-label="Suara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path id="ombak" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/></svg></button>
@@ -208,6 +226,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div class="duo" hidden style="display:none"><div class="baris"><span>Kota</span><div class="pilih" id="pilihKota" role="group" aria-label="Pilih kota"></div></div></div>
   <label id="titikWrap" hidden><span>Mulai</span><select id="titik"></select></label>
   <button class="sek" id="bukaGarasi" aria-label="Pilih orang dan kendaraan"></button>
+  <button class="sek" id="bukaMisi"></button>
   <div class="baris"><span>Suasana</span><div class="pilih" id="pilihSuasana" role="group" aria-label="Pilih suasana"><button data-id="auto">Otomatis</button><button data-id="siang">Siang</button><button data-id="sore">Sore</button><button data-id="malam">Malam</button><button data-id="hujan">Hujan</button></div></div>
   <div class="aksi"><button class="gas" id="mulai">GASPOL!</button><button class="sek" id="bukaBengkel">Bengkel<br><b id="dompet">Rp0</b></button><button class="sek" id="mEfek">Efek<br>grafis</button></div>
   <p class="keys"><b>A D / ← →</b> belok &nbsp; <b>W / ↑</b> gas &nbsp; <b>S / ↓</b> rem &nbsp; <b>H</b> klakson &nbsp; <b>R</b> ulang &nbsp; <b>C</b> kamera &nbsp; <b>P</b> jeda &nbsp; <b>T</b> peta</p>
@@ -219,6 +238,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div><span>Total skor</span><div id="total">0</div></div>
   <div id="baru" hidden>Rekor baru!</div>
   <div class="rinci"><div>Rekor tertinggi<b id="rBest">0</b></div><div>Jarak<b id="rKm">0</b></div><div>Nyelip tipis<b id="rNm">0</b></div><div>Combo terbaik<b id="rCb">x1</b></div></div>
+  <p id="oUang"></p>
+  <div class="miR"></div>
   <button class="gas" id="lagi">MAIN LAGI</button>
   <div class="pilih"><button id="gantiKota">Ganti kendaraan atau suasana</button></div>
 </section>
@@ -236,10 +257,17 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div id="sBaru" hidden>Setoran terbaik!</div>
   <div class="rinci"><div>Order beres<b id="sOrder">0</b></div><div>Rating<b id="sRating">–</b></div><div>Nyelip tipis<b id="sNyelip">0</b></div><div>Kena tilang<b id="sTilang">0</b></div></div>
   <p id="sTop"></p>
+  <div class="miR"></div>
   <button class="gas" id="sLagi">NARIK LAGI</button>
   <div class="pilih"><button id="sBengkel">Bengkel</button><button id="sMenu">Ke menu</button></div>
 </section>
 
+<section class="layar" id="misi" hidden>
+  <h2>MISI HARI INI</h2>
+  <p id="miKet"></p>
+  <div id="daftarMisi"></div>
+  <div class="aksi"><button class="gas" id="tutupMisi">SELESAI</button><button class="sek" id="ulangTutor">Main dengan<br>panduan</button></div>
+</section>
 <section class="layar" id="bengkel" hidden>
   <h2>BENGKEL</h2>
   <p>Uang hasil narik: <b id="uangBengkel">Rp0</b>. Berlaku untuk semua kendaraan.</p>
@@ -254,14 +282,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <section id="garasi" hidden aria-label="Garasi">
   <div id="gLihat" aria-hidden="true"></div>
   <div id="gAtas"><h2 id="gNama"></h2><p id="gKet"></p><div id="gStat"><div>Laju<i></i></div><div>Tarikan<i></i></div><div>Lincah<i></i></div></div></div>
-  <div id="gPanel"><div id="gBaris"><div class="pilih" id="gTab" role="group" aria-label="Yang dipilih"><button data-t="kendaraan">Kendaraan</button><button data-t="tokoh">Orang</button></div><div id="gWarna" role="group" aria-label="Warna kendaraan"></div><button class="gas" id="gSelesai">Pakai</button></div><div id="gKartu"></div></div>
+  <div id="gPanel"><div id="gBaris"><div class="pilih" id="gTab" role="group" aria-label="Yang dipilih"><button data-t="kendaraan">Kendaraan</button><button data-t="tokoh">Orang</button></div><div id="gWarna" role="group" aria-label="Warna kendaraan"></div><span id="gUang"></span><button class="sek" id="gKembali">Kembali</button><button class="gas" id="gSelesai">Pakai</button></div><div id="gKartu"></div></div>
 </section>
 <div id="petaLayar" hidden><canvas id="petaBesar" aria-label="Peta kota, ketuk untuk memasang tujuan"></canvas><div id="ptZoom"><button id="ptPlus" aria-label="Perbesar peta">+</button><button id="ptMin" aria-label="Perkecil peta">−</button></div>
 <div id="ptBawah"><div id="ptBaris"><div><b id="ptJudul"></b><span id="ptInfo"></span></div><button id="ptHapus" hidden>Hapus</button><button id="ptJalan">Tutup</button></div><div id="daftarTempat"></div></div></div>
 <div id="muat"><img src="ikon-192.png" alt="" width="96" height="96"><span>Nyelip Tipis</span><div id="mJalur"><i id="mBar"></i></div><small id="mPersen">0%</small></div>
 
 <script>
-(async()=>{const U="aset/game.2f1cad367f.js",N=10038420,m=document.getElementById("muat"),b=document.getElementById("mBar"),p=document.getElementById("mPersen");
+(async()=>{const U="aset/game.69c211a9cc.js",N=10257020,m=document.getElementById("muat"),b=document.getElementById("mBar"),p=document.getElementById("mPersen");
 const jalan=u=>{const s=document.createElement("script");s.src=u;s.onerror=gagal;document.body.appendChild(s);};
 function gagal(){m.innerHTML='Gagal memuat game.<br><button id="mUlang">Coba lagi</button>';document.getElementById("mUlang").onclick=()=>location.reload();}
 try{const r=await fetch(U);if(!r.ok)throw 0;if(!r.body||!r.body.getReader)return jalan(U);const q=r.body.getReader(),K=[];let n=0;for(;;){const{done,value}=await q.read();if(done)break;K.push(value);n+=value.length;const x=Math.min(100,Math.round(n/N*100));b.style.width=x+"%";p.textContent=x+"%";}
