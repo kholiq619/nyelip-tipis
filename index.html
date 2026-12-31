@@ -187,9 +187,27 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(max-width:480px) and (min-height:461px){#tutor{top:calc(212px + var(--st))}}
 @media(max-height:460px){.miR{display:none}.mi{padding:5px 0;font-size:18px}.mi small{display:none}.mi u{height:5px}#misi .aksi{margin-top:4px}#gUang{font-size:16px}#gBaris{gap:8px;flex-wrap:nowrap}#gBaris .pilih{flex-wrap:nowrap}#gWarna button{width:30px;height:30px}#hud.tutor #ucap{top:42%}}
 </style>
-<style>.potong #c,.potong #hud,.potong .layar,.potong #garasi,.potong #petaLayar,.potong #muat{height:var(--tl)!important;bottom:auto!important}.potong #touch{top:0;bottom:auto;height:var(--tl)}.potong #efek{bottom:calc(100% - var(--tl))}
-.layar{touch-action:pan-y;overscroll-behavior:contain}.layar *{touch-action:pan-y}
-#menu .aksi{position:sticky;bottom:0;z-index:2}#muat{justify-items:center;gap:14px}#muat img{border-radius:22px}#muat small{font:600 20px "Barlow Condensed",sans-serif}#mJalur{width:min(260px,64vw);height:12px;border-radius:6px;background:#0005;overflow:hidden}#mBar{display:block;height:100%;width:0;background:#ffc91f;transition:width .2s}#mUlang{margin-top:12px;padding:10px 24px;background:#ffc91f;color:#17120f;border-radius:8px}
+<style>.layar{touch-action:pan-y;overscroll-behavior:contain}.layar *{touch-action:pan-y}
+#menu .aksi{position:sticky;bottom:0;z-index:2}</style>
+<style>.duoM{display:flex;gap:8px;flex-wrap:wrap}#bukaMod{min-height:44px;padding:7px 14px;font-weight:800}#bukaMod[aria-pressed=true]{background:var(--kuning);color:var(--hitam);border-color:var(--kuning)}
+#modL{background:#1b0d0bf2;z-index:3}#modL h2{font:italic 900 clamp(48px,10vw,84px)/.9 "Barlow Condensed",sans-serif}
+#jM{display:flex;align-items:center;gap:7px;font-size:14px;line-height:1;margin-top:4px}#jM[hidden]{display:none}#jM u{flex:1;min-width:70px;height:8px;border-radius:4px;background:#fff3;overflow:hidden}#jM i{display:block;height:100%;width:100%;border-radius:4px}#jN{min-width:42px}
+#tawar{position:absolute;left:50%;bottom:calc(26% + var(--sb));transform:translateX(-50%);pointer-events:auto;background:#17120ff2;border-radius:12px;padding:12px 16px 14px;width:min(380px,calc(100vw - 24px));text-align:center;text-shadow:none;z-index:4}#tawar[hidden]{display:none}
+#twK{font-size:17px}#twH{font:italic 900 46px/1 "Barlow Condensed",sans-serif;color:var(--kuning)}#twR{font-size:15px;opacity:.85;margin-bottom:9px}#tawar div.b{display:flex;gap:9px}#tawar button{flex:1;min-height:54px;border-radius:8px;font:800 20px/1.05 "Barlow Condensed",sans-serif;background:var(--kuning);color:var(--hitam);touch-action:manipulation}#tawar #twN{background:#fff2;color:#fff;border:2px solid #fff6}#twN[hidden]{display:none}
+#touch.tawar button{visibility:hidden}@media(max-height:460px){#tawar{bottom:calc(8px + var(--sb))}}
+#kilat{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}#kilat.on{animation:kilat .45s ease-out}@keyframes kilat{0%{opacity:.85}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#kilat.on{animation:none}}
+/* tablet, laptop, layar besar */
+.layar{padding-bottom:calc(22px + var(--sb))!important}
+@media(min-width:700px) and (min-height:620px){#touch button{width:112px;height:120px;font-size:27px}#touch #tGas{height:180px}#touch .v button{height:85px}.touch #speedo{bottom:calc(214px + var(--sb))}#touch{padding-left:calc(22px + var(--sl));padding-right:calc(22px + var(--sr))}.touch #tools button{width:54px;height:54px}}
+@media(min-width:1900px) and (min-height:1000px){.layar,#garasi,#hud,#touch,#efek{zoom:1.25}}
+@media(min-width:2500px) and (min-height:1300px){.layar,#garasi,#hud,#touch,#efek{zoom:1.6}}
+@media(max-height:460px){#over>.gas,#shift>.gas,#misi .aksi{position:sticky;bottom:0;z-index:2}}
+@media(max-width:380px){.duoM{gap:6px;flex-wrap:nowrap}#menu #bukaMisi{padding:7px 9px;gap:7px;white-space:nowrap}#menu #bukaMod{padding:7px 10px;font-size:16px}#bukaMisi .ti i{width:10px;height:10px}}
+@media(max-height:460px) and (min-width:620px){#menu:not([hidden]){display:grid;grid-template-columns:auto 1fr;justify-items:start;align-content:end;gap:6px 8px}#menu>*{grid-column:1/-1}#menu>#bukaGarasi{grid-column:1}#menu>.duoM{grid-column:2;align-self:center}#menu>h1{margin-top:0!important}#tawar{left:auto;right:calc(12px + var(--sr));transform:none}}
+@media(max-height:700px){.miR .mi small{display:none}.miR .mi{padding:3px 0}}
+#hud.tawar #ucap{top:34%}
+#muat{justify-items:center;gap:14px}#muat img{border-radius:22px}#muat small{font:600 20px "Barlow Condensed",sans-serif}#mJalur{width:min(260px,64vw);height:12px;border-radius:6px;background:#0005;overflow:hidden}#mBar{display:block;height:100%;width:0;background:#ffc91f;transition:width .2s}#mUlang{margin-top:12px;padding:10px 24px;background:#ffc91f;color:#17120f;border-radius:8px}
 </style>
 </head>
 <body>
@@ -200,10 +218,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div id="jarak"><div id="waktu">0:00</div><span id="kmW"><b id="km">0,00</b> km</span><div id="jalan"></div><div id="desa"></div></div>
   <canvas id="mini" width="220" height="220" role="button" aria-label="Buka peta"></canvas><div id="miniT"><span id="jam"></span><b>PETA</b></div>
   <div id="speedo"><b id="kmh">0</b><span id="gear">1</span>km/jam</div>
-  <div id="kartu" hidden><div class="ikon"><svg id="arahI" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg></div><div><div id="arahT"></div><div id="kNama"></div><div id="kSifat"></div><span id="mood" role="img">★★★★★</span></div></div>
+  <div id="kartu" hidden><div class="ikon"><svg id="arahI" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l8 9h-5v11H9V11H4z"/></svg></div><div><div id="arahT"></div><div id="kNama"></div><div id="kSifat"></div><span id="mood" role="img">★★★★★</span><div id="jM" hidden><span id="jN"></span><u><i id="jI"></i></u></div></div></div>
   <div id="ucap" aria-live="polite"></div>
   <div id="pop"></div>
   <div id="kabar" aria-live="polite"></div>
+  <div id="tawar" hidden><div id="twK"></div><div id="twH"></div><div id="twR"></div><div class="b"><button id="twY">Ambil</button><button id="twN"></button></div></div>
+  <div id="kilat"></div>
   <div id="tutor" hidden><div id="tuT"></div><div id="tuK"></div><div id="tuB"><i id="tuI"></i></div><button id="tuL">Lewati panduan</button></div>
   <div id="tools">
     <button data-helm aria-label="Kamera helm" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 16v-3a8 8 0 0 1 16 0v3l-2 4H7zM11 11h9v4h-7z"/></svg></button>
@@ -229,7 +249,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div class="duo" hidden style="display:none"><div class="baris"><span>Kota</span><div class="pilih" id="pilihKota" role="group" aria-label="Pilih kota"></div></div></div>
   <label id="titikWrap" hidden><span>Mulai</span><select id="titik"></select></label>
   <button class="sek" id="bukaGarasi" aria-label="Pilih orang dan kendaraan"></button>
-  <button class="sek" id="bukaMisi"></button>
+  <div class="duoM"><button class="sek" id="bukaMisi"></button><button class="sek" id="bukaMod">MOD</button></div>
   <div class="baris"><span>Suasana</span><div class="pilih" id="pilihSuasana" role="group" aria-label="Pilih suasana"><button data-id="auto">Otomatis</button><button data-id="siang">Siang</button><button data-id="sore">Sore</button><button data-id="malam">Malam</button><button data-id="hujan">Hujan</button></div></div>
   <div class="aksi"><button class="gas" id="mulai">GASPOL!</button><button class="sek" id="bukaBengkel">Bengkel<br><b id="dompet">Rp0</b></button><button class="sek" id="mEfek">Efek<br>grafis</button></div>
   <p class="keys"><b>A D / ← →</b> belok &nbsp; <b>W / ↑</b> gas &nbsp; <b>S / ↓</b> rem &nbsp; <b>H</b> klakson &nbsp; <b>R</b> ulang &nbsp; <b>C</b> kamera &nbsp; <b>P</b> jeda &nbsp; <b>T</b> peta</p>
@@ -265,6 +285,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div class="pilih"><button id="sBengkel">Bengkel</button><button id="sMenu">Ke menu</button></div>
 </section>
 
+<section class="layar" id="modL" hidden>
+  <h2>MODE MOD</h2>
+  <p id="modS"></p>
+  <p>Uang, misi, dan rekor mode MOD disimpan terpisah. Progres aslimu aman dan kembali saat MOD dimatikan.</p>
+  <div class="aksi"><button class="gas" id="modY">NYALAKAN</button><button class="sek" id="modN">Kembali</button></div>
+</section>
 <section class="layar" id="misi" hidden>
   <h2>MISI HARI INI</h2>
   <p id="miKet"></p>
@@ -292,7 +318,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div id="muat"><img src="ikon-192.png" alt="" width="96" height="96"><span>Nyelip Tipis</span><div id="mJalur"><i id="mBar"></i></div><small id="mPersen">0%</small></div>
 
 <script>
-(async()=>{const U="aset/game.ba53d0d581.js",N=10261742,m=document.getElementById("muat"),b=document.getElementById("mBar"),p=document.getElementById("mPersen");
+(async()=>{const U="aset/game.749f8858e6.js",N=10813950,m=document.getElementById("muat"),b=document.getElementById("mBar"),p=document.getElementById("mPersen");
 const jalan=u=>{const s=document.createElement("script");s.src=u;s.onerror=gagal;document.body.appendChild(s);};
 function gagal(){m.innerHTML='Gagal memuat game.<br><button id="mUlang">Coba lagi</button>';document.getElementById("mUlang").onclick=()=>location.reload();}
 try{const r=await fetch(U);if(!r.ok)throw 0;if(!r.body||!r.body.getReader)return jalan(U);const q=r.body.getReader(),K=[];let n=0;for(;;){const{done,value}=await q.read();if(done)break;K.push(value);n+=value.length;const x=Math.min(100,Math.round(n/N*100));b.style.width=x+"%";p.textContent=x+"%";}
