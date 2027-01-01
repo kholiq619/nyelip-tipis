@@ -3453,8 +3453,8 @@ document.head.append(el("style",{textContent:`
 @media(max-height:460px){#lvKiri{top:calc(84px + var(--st));left:auto;right:calc(12px + var(--sr));width:172px}#lvAjak{font-size:15px;padding:5px 9px}#lvAntre{font-size:15px;padding:5px 9px}#lvAntre div:nth-child(n+4){display:none}#lvKanan{top:calc(12px + var(--st));right:calc(166px + var(--sr));grid-auto-flow:column}#lvKanan button{min-height:44px}#lvKata{top:52%}#lvBalas{top:calc(66px + var(--st));right:calc(196px + var(--sr));width:330px;grid-template-columns:1fr 1fr}#lvBalas button{min-height:44px}}
 #lvH.menu #lvKanan{top:calc(12px + var(--st));right:calc(12px + var(--sr))}
 `}));
-const ajak=el("div",{id:"lvAjak",textContent:"Komen TUJUANMU, nanti dijemput!"}),antreE=el("div",{id:"lvAntre"}),kiri=el("div",{id:"lvKiri"},ajak,antreE),kata=el("div",{id:"lvKata",hidden:true},el("b"),el("span")),
- BALAS=["Siap, otw!","Sabar ya, macet","Makasih sudah mampir!","Ini daerah mana, ya?","Siapa mau naik lagi?","Game bikinan sendiri","Link game ada di bio","Pegangan yang kuat!"],
+const ajak=el("div",{id:"lvAjak",textContent:"Mau ke mana hari ini?"}),antreE=el("div",{id:"lvAntre"}),kiri=el("div",{id:"lvKiri"},ajak,antreE),kata=el("div",{id:"lvKata",hidden:true},el("b"),el("span")),
+ BALAS=["Siap, otw!","Sabar ya, macet","Makasih sudah mampir!","Ini daerah mana, ya?","Game bikinan sendiri","Link game ada di bio","Pegangan yang kuat!"],
  balas=el("div",{id:"lvBalas",hidden:true},...BALAS.map(t=>el("button",{textContent:t,onclick:()=>{balas.hidden=true;LV.balas(t);}}))),
  bBuka=el("button",{id:"lvBuka",textContent:"LIVE",onclick:()=>LV.buka(true)}),bBalas=el("button",{textContent:"Balas",onclick:()=>{balas.hidden=!balas.hidden;}}),kanan=el("div",{id:"lvKanan"},bBuka,bBalas),
  wadahTag=el("div"),H_=el("div",{id:"lvH"},wadahTag,kiri,kata,balas,kanan);document.body.append(H_);
@@ -3479,7 +3479,7 @@ LV.bacakan=(t,p)=>{if(!set.suara||A.bisu||!SS||G.mode=="menu")return;try{if(p)SS
 LV.kata=(n,t,saya,lama=4.5)=>{kata.firstChild.textContent=n;kata.firstChild.hidden=!n;kata.lastChild.textContent=t;kata.className=saya?"saya":"";kata.hidden=false;LV.tK=lama;};
 LV.balas=t=>{t=teks_(t);if(!t)return false;LV.kata("",t,true);LV.bacakan(t,1);return true;};
 /* ----- antrean & perjalanan ----- */
-const gambarAntre=()=>{antreE.replaceChildren(el("b",{textContent:LV.antre.length?"ANTREAN "+LV.antre.length+(LV.n?" · DIANTAR "+LV.n:""):LV.n?"DIANTAR "+LV.n:"ANTREAN KOSONG"}),...LV.antre.slice(0,3).map((o,i)=>el("div",{},el("i",{textContent:i+1+". "}),o.nama+(o.tuj?" · "+o.tuj:""))));simpanAntre();if(!$("lvL").hidden)isiL();};
+const gambarAntre=()=>{antreE.replaceChildren(el("b",{textContent:LV.antre.length?"ANTREAN "+LV.antre.length+(LV.n?" · DIANTAR "+LV.n:""):LV.n?"DIANTAR "+LV.n:"Belum ada penumpang"}),...LV.antre.slice(0,3).map((o,i)=>el("div",{},el("i",{textContent:i+1+". "}),o.nama+(o.tuj?" · "+o.tuj:""))));simpanAntre();if(!$("lvL").hidden)isiL();};
 LV.tambah=(n,tuj)=>{n=nama_(n);if(n!="Penumpang"&&(LV.antre.some(o=>o.nama==n)||LV.kini&&LV.kini.nama==n))return "sudah";if(LV.antre.length>=40)return "penuh";LV.antre.push({nama:n,tuj:tuj||""});gambarAntre();return "masuk";};
 LV.jemput=i=>{if(G.mode!="main"||!LV.antre[i])return false;const o=LV.antre[i];let q=o.tuj?LV.cari(o.tuj):null;if(!q||Math.hypot(q.x-G.x,q.z-G.z)<120)q=acak_();if(!q){LV.tN=4;return false;}LV.antre.splice(i,1);setTujuan(q.x,q.z,q.nama);if(!TJN.T){gambarAntre();return false;}
  LV.kini={nama:o.nama,tuj:q.nama,x:q.x+(K0.ox||0),z:q.z+(K0.oz||0),kota:K0.id};LV.iT=floor(Math.random()*BONCENG.length);SN.naik();gambarAntre();LV.kata(o.nama,"Ke "+q.nama+" ya!",false,5);LV.bacakan("Penumpang berikutnya, "+o.nama+". Tujuan "+q.nama+"!",1);return true;};
