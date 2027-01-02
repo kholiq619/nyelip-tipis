@@ -2229,7 +2229,12 @@ addEventListener("blur",()=>{for(const k in tombol)tombol[k]=0;});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){jeda(true);A.ctx&&A.ctx.suspend().catch(()=>{});}else A.ctx&&A.ctx.resume().catch(()=>{});});
 const modeSentuh=()=>document.documentElement.classList.add("touch");
 if(matchMedia("(pointer:coarse)").matches)modeSentuh();addEventListener("touchstart",modeSentuh,{once:true,passive:true});
-for(const [id,t] of [["tKiri","kiri"],["tKanan","kanan"],["tGas","gas"],["tRem","rem"],["tMundur","mundur"]]){const b=$(id),ids=new Set();const set=()=>{tombol[t]=ids.size?1:0;b.classList.toggle("d",ids.size>0);};
+// jari yang sinyal lepasnya hilang tidak boleh membuat tombol nyangkut
+const PEGANG=[],lepasTombol=id=>{for(const [ids,set] of PEGANG)if(ids.size){if(id===undefined)ids.clear();else ids.delete(id);set();}};
+addEventListener("pointerdown",e=>{if(e.isPrimary)lepasTombol();},true);   // sentuhan pertama: tidak ada jari lain di layar
+for(const n of ["pointerup","pointercancel"])addEventListener(n,e=>lepasTombol(e.pointerId),true);
+for(const n of ["touchend","touchcancel"])addEventListener(n,e=>{if(!e.touches.length)lepasTombol();},true);
+for(const [id,t] of [["tKiri","kiri"],["tKanan","kanan"],["tGas","gas"],["tRem","rem"],["tMundur","mundur"]]){const b=$(id),ids=new Set();const set=()=>{tombol[t]=ids.size?1:0;b.classList.toggle("d",ids.size>0);};PEGANG.push([ids,set]);
   b.addEventListener("pointerdown",e=>{e.preventDefault();ids.add(e.pointerId);try{b.setPointerCapture(e.pointerId);}catch(_){ }set();});for(const n of ["pointerup","pointercancel","lostpointercapture"])b.addEventListener(n,e=>{ids.delete(e.pointerId);set();});}
 $("tHorn").addEventListener("pointerdown",e=>{e.preventDefault();klakson();});
 addEventListener("contextmenu",e=>e.preventDefault());
